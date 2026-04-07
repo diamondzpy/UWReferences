@@ -35,7 +35,13 @@ function renderCourseTabs(notes) {
 
   let activeButton = null;
 
-  notes.forEach((note, index) => {
+  const sortedNotes = [...notes].sort((a, b) => {
+    const aCode = a.course_code || a.slug || "";
+    const bCode = b.course_code || b.slug || "";
+    return aCode.localeCompare(bCode, undefined, { numeric: true, sensitivity: "base" });
+  });
+
+  sortedNotes.forEach((note, index) => {
     const button = document.createElement("button");
     button.type = "button";
     button.className = "course-tab";

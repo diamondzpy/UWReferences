@@ -1,9 +1,9 @@
 :root {
-  --bg: #f7f8fa;
+  --bg: #f4f6f8;
+  --panel: #ffffff;
   --text: #16212f;
-  --muted: #5f6f82;
-  --card: #ffffff;
-  --border: #d9e0ea;
+  --muted: #5a6b7d;
+  --border: #d3dde8;
   --accent: #0f4c81;
   --accent-hover: #0b3a61;
 }
@@ -16,99 +16,114 @@ body {
   margin: 0;
   font-family: "Georgia", "Times New Roman", serif;
   color: var(--text);
-  background: linear-gradient(180deg, #eff3f8 0%, var(--bg) 45%);
+  background: var(--bg);
 }
 
-.container {
-  width: min(960px, 92vw);
-  margin: 0 auto;
-}
-
-.hero {
-  padding: 3rem 0 2rem;
+.topbar {
   border-bottom: 1px solid var(--border);
+  background: #fff;
+  padding: 1rem 1.25rem;
 }
 
-h1 {
+.topbar h1 {
   margin: 0;
-  font-size: clamp(2rem, 4vw, 3rem);
-  letter-spacing: 0.01em;
+  font-size: 1.7rem;
 }
 
-.subtitle {
+.topbar p {
+  margin: 0.3rem 0 0;
   color: var(--muted);
-  max-width: 52ch;
 }
 
-h2 {
-  margin: 2rem 0 0.75rem;
-}
-
-.summary {
-  color: var(--muted);
-  margin-top: 0;
-}
-
-.notes-grid {
+.layout {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-  gap: 1rem;
-  margin: 1.25rem 0 2.5rem;
+  grid-template-columns: 280px minmax(0, 1fr);
+  min-height: calc(100vh - 86px);
 }
 
-.note-card {
-  background: var(--card);
-  border: 1px solid var(--border);
-  border-radius: 10px;
+.sidebar {
+  border-right: 1px solid var(--border);
+  background: #fbfcfe;
   padding: 1rem;
-  display: flex;
-  flex-direction: column;
-  gap: 0.6rem;
 }
 
-.note-title {
-  margin: 0;
+.sidebar h2 {
+  margin: 0 0 0.8rem;
   font-size: 1.1rem;
 }
 
-.note-meta {
-  color: var(--muted);
-  font-size: 0.95rem;
-}
-
-.note-desc {
-  margin: 0;
-  line-height: 1.45;
-}
-
-.tag-list {
+.course-list {
   display: flex;
-  flex-wrap: wrap;
-  gap: 0.35rem;
+  flex-direction: column;
+  gap: 0.5rem;
 }
 
-.tag {
+.course-tab {
+  width: 100%;
+  text-align: left;
   border: 1px solid var(--border);
-  border-radius: 999px;
-  padding: 0.1rem 0.45rem;
-  font-size: 0.8rem;
+  background: #fff;
+  color: var(--text);
+  border-radius: 8px;
+  padding: 0.7rem 0.75rem;
+  cursor: pointer;
+}
+
+.course-tab .code {
+  font-weight: 700;
+}
+
+.course-tab .title {
+  display: block;
+  color: var(--muted);
+  margin-top: 0.15rem;
+}
+
+.course-tab.active {
+  border-color: var(--accent);
+  background: #edf4fb;
+}
+
+.viewer {
+  padding: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+}
+
+.viewer-header {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.viewer-header h2 {
+  margin: 0;
+  font-size: 1.35rem;
+}
+
+.selected-title {
+  margin: 0.2rem 0 0;
   color: var(--muted);
 }
 
 .actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.4rem;
-  margin-top: 0.35rem;
+  gap: 0.45rem;
+  align-items: center;
 }
 
 .btn {
   text-decoration: none;
-  font-size: 0.9rem;
   border: 1px solid var(--accent);
   color: var(--accent);
-  padding: 0.35rem 0.6rem;
+  background: #fff;
   border-radius: 6px;
+  padding: 0.4rem 0.68rem;
+  font-size: 0.92rem;
+  cursor: pointer;
 }
 
 .btn.primary {
@@ -126,7 +141,46 @@ h2 {
   color: #fff;
 }
 
-.footer {
-  color: var(--muted);
-  padding-bottom: 2rem;
+.pdf-wrap {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  overflow: hidden;
+  flex: 1;
+  min-height: 70vh;
+}
+
+#pdf-frame {
+  width: 100%;
+  height: 100%;
+  min-height: 70vh;
+  border: 0;
+}
+
+@media (max-width: 860px) {
+  .layout {
+    grid-template-columns: 1fr;
+  }
+
+  .sidebar {
+    border-right: 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .course-list {
+    flex-direction: row;
+    overflow-x: auto;
+  }
+
+  .course-tab {
+    min-width: 190px;
+  }
+
+  .pdf-wrap {
+    min-height: 62vh;
+  }
+
+  #pdf-frame {
+    min-height: 62vh;
+  }
 }

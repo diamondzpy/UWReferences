@@ -1,4 +1,2 @@
-title = "MATH 138 - Calculus II"
-description = "Integration techniques and series from second-term calculus."
-term = "University of Waterloo"
-tags = ["calculus", "integrals", "series"]
+course_code = "MATH 138"
+course_title = "Calculus II"

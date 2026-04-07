@@ -3,28 +3,39 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>UW Course Notes</title>
+    <title>UW References</title>
     <link rel="stylesheet" href="assets/styles.css" />
   </head>
   <body>
-    <header class="hero">
-      <div class="container">
-        <h1>University Notes</h1>
-        <p class="subtitle">Public notes for select courses. These notes are unofficial and may contain mistakes.</p>
-      </div>
+    <header class="topbar">
+      <h1>UW References</h1>
+      <p>These notes are unofficial and may contain mistakes.</p>
     </header>
 
-    <main class="container">
-      <section>
-        <h2>Available Notes</h2>
-        <p id="summary" class="summary">Loading notes...</p>
-        <div id="notes-grid" class="notes-grid"></div>
+    <main class="layout">
+      <aside class="sidebar" aria-label="Courses">
+        <h2>Courses</h2>
+        <nav id="course-list" class="course-list"></nav>
+      </aside>
+
+      <section class="viewer" aria-label="PDF viewer">
+        <div class="viewer-header">
+          <div>
+            <h2 id="selected-code">Loading...</h2>
+            <p id="selected-title" class="selected-title"></p>
+          </div>
+          <div class="actions">
+            <button id="view-btn" class="btn primary" type="button">View</button>
+            <a id="download-link" class="btn" href="#" download>Download</a>
+            <a id="source-link" class="btn" href="#" target="_blank" rel="noreferrer">Source</a>
+          </div>
+        </div>
+
+        <div class="pdf-wrap">
+          <iframe id="pdf-frame" title="Course notes PDF"></iframe>
+        </div>
       </section>
     </main>
-
-    <footer class="container footer">
-      <small>Built from source files in this repository (LaTeX and Typst).</small>
-    </footer>
 
     <script src="assets/app.js"></script>
   </body>

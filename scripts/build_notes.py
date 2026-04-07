@@ -19,10 +19,8 @@ class NoteSpec:
     course_dir: Path
     entry: Path
     engine: str
-    title: str
-    description: str
-    term: str
-    tags: list[str]
+    course_code: str
+    course_title: str
 
 
 def run(cmd: list[str], cwd: Path | None = None) -> None:
@@ -34,21 +32,27 @@ def run(cmd: list[str], cwd: Path | None = None) -> None:
 def load_metadata(course_dir: Path, slug: str) -> dict:
     meta_file = course_dir / "note.toml"
     if not meta_file.exists():
+        fallback_title = slug.replace("-", " ").title()
         return {
-            "title": slug.replace("-", " ").title(),
-            "description": "",
-            "term": "",
-            "tags": [],
+            "course_code": fallback_title,
+            "course_title": "",
         }
 
     with meta_file.open("rb") as f:
         raw = tomllib.load(f)
 
+    title = str(raw.get("title", "")).strip()
+    default_code = slug.replace("-", " ").title()
+    if title and " - " in title:
+        left, right = title.split(" - ", 1)
+        default_code = left.strip() or default_code
+        default_title = right.strip()
+    else:
+        default_title = title
+
     return {
-        "title": str(raw.get("title", slug.replace("-", " ").title())),
-        "description": str(raw.get("description", "")),
-        "term": str(raw.get("term", "")),
-        "tags": [str(tag) for tag in raw.get("tags", [])],
+        "course_code": str(raw.get("course_code", default_code)).strip(),
+        "course_title": str(raw.get("course_title", default_title)).strip(),
     }
 
 
@@ -81,10 +85,8 @@ def discover_notes(notes_root: Path) -> list[NoteSpec]:
                 course_dir=course_dir,
                 entry=entry,
                 engine=engine,
-                title=meta["title"],
-                description=meta["description"],
-                term=meta["term"],
-                tags=meta["tags"],
+                course_code=meta["course_code"],
+                course_title=meta["course_title"],
             )
         )
 
@@ -159,10 +161,8 @@ def build_notes(notes_root: Path, public_root: Path, repo: str) -> None:
         entries.append(
             {
                 "slug": note.slug,
-                "title": note.title,
-                "description": note.description,
-                "term": note.term,
-                "tags": note.tags,
+                "course_code": note.course_code,
+                "course_title": note.course_title,
                 "engine": note.engine,
                 "pdf_path": str(pdf_rel).replace("\\", "/"),
                 "source_path": f"notes/{note.slug}",

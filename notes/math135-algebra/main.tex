@@ -1,18 +1,740 @@
-#set page(margin: 1in)
-#set text(font: "Libertinus Serif", size: 11pt)
+\documentclass{article}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{amsthm}
+\usepackage{graphicx} % Required for inserting images
+\usepackage{titlesec}
+\usepackage{hyperref}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
 
-= MATH 135 Algebra Notes
+\hypersetup{
+    colorlinks=true,       % false: boxed links; true: colored links
+    linkcolor=blue,        % color of internal links (sections, etc.)
+    citecolor=blue,        % color of citation links
+    filecolor=magenta,     % color of file links
+    urlcolor=cyan,         % color of external hyperlinks
+    pdfpagemode=UseOutlines
+}
 
-These are unofficial study notes for MATH 135.
+\titleformat{\subsection}
+  {\large\itshape}
+  {\thesubsection}
+  {1em}
+  {}
 
-== Topics
+\begin{document}
 
-- Proof strategies
-- Systems of equations
-- Matrix notation
+\begin{center}
+    {\LARGE \textbf{UWaterloo MATH 135 References}}\\[0.8em]
+    {\large Fall 2025} \\[0.5em]
+\end{center}
 
-== Sample theorem
+\tableofcontents
+\newpage
 
-*Claim.* If `A` is invertible, then `A x = b` has a unique solution.
+\setlength{\parindent}{0pt}
 
-*Reason.* Multiply both sides by `A^-1`.
+\section{Methods of Proof}
+
+\subsection{Direct}
+Just prove it.
+
+\subsection{Contradiction}
+To prove statement $A$, assume $\neg A$ is true and show that it runs into a contradiction.
+
+"By way of contradiction, we assume the negation of the statement. Suppose that..."
+
+\subsection{Contrapositive}
+To prove that $A \Rightarrow B$, we can prove that $\neg B \Rightarrow \neg A$ \
+
+\subsection{Elimination}
+To prove that $A \Rightarrow (B \lor C)$, we can prove that 
+\begin{equation*}
+    ((A \land (\neg B))\Rightarrow C) \lor ((A \land (\neg C)) \Rightarrow B).
+\end{equation*}
+
+\subsection{Induction}
+Prove that $P(n)$ is true $\forall n \in \mathbb{N}$.
+
+Let $P(n)$ be the open sentence that ...
+
+Base case: Prove $P(1)$. For strong induction, we might need to prove multiple base cases, $P(1)$, $P(2)$, ..., $P(k')$ in order to successfully establish the recursive relationship we need for the inductive step.
+
+Inductive hypothesis: Suppose that $P(k)$ is true for some $k\in \mathbb{N}$. For strong induction, let $k$ be an arbitrary natural number with $k\ge k'$. Assume the inductive hypothesis, $P(1)\land P(2)\land P(3)\land ... \land P(k')$.
+
+Inductive step: Prove that $P(k+1)$ is true.
+
+Thus, by POMI/POSI, $\forall n\in \mathbb{N}$, $P(n)$.
+
+\subsection{Uniqueness}
+
+To prove that the statement $P(x)$ is true for a unique $x\in S$, we need to prove that:
+
+1. $\exists x \in S, P(x)$
+\newline
+Label "Existence:"
+
+2. $(P(x_1) \land P(x_2)) \Rightarrow (x_1 = x_2)$
+\newline
+Label "Uniqueness:"
+
+\subsection{If and only if $\Leftrightarrow$}
+
+To prove that $A\Leftrightarrow B$, we must prove that $A\Rightarrow B$ and $B\Rightarrow A$, which are named proving the "forwards" and "backwards" directions, respectively.
+
+\subsection{Subsets}
+To prove that $A \subseteq B$, we prove that $\forall x\in \mathbb{U}, (x\in A) \Rightarrow (x\in B)$.
+
+\subsection{Set Equality}
+To prove that sets $S$ and $T$ are equal, or $S=T$, we prove that $$(S\subseteq T) \land (T \subseteq S)$$.
+
+In other words, we prove that $$\forall x\in \mathbb{U}, (x\in S) \Leftrightarrow (x \in T)$$.
+
+\newpage
+\section{Definitions}
+
+\subsection{Divides}
+For all integers $a$, $b$, we say that $a$ divides $b$ (or $a\vert b$) if and only if $\exists k \in \mathbb{Z}$ such that $b=ka$.
+
+\subsection{Greatest Common Divisor}
+
+Let $a, b$ be integers, not both zero. An integer $d>0$ is the greatest common divisor of $a$ and $b$, written as $\gcd(a, b)$, if and only if:
+
+(1) $d\mid a\land d\mid b$
+
+(2) $\forall c\in \mathbb{Z}$, $(c\mid a\land c\mid b)\Rightarrow c\le d$.
+
+\textit{Remark:}
+
+(1) $\forall n\in \mathbb{Z}, n\mid 0$
+
+(2) $\forall a\in \mathbb{Z}, a\neq 0\Rightarrow \gcd(a, 0) = \gcd(0, a) = |a|$.
+
+(3) $\forall b\in \mathbb{Z}, b\neq 0\Rightarrow \gcd(b, b) = |b|$
+
+(4) We define $\gcd(0, 0) = 0$.
+
+\subsection{Coprime}
+
+Two integers $a$ and $c$ are coprime if and only if $\gcd(a, c)=1$.
+
+\subsection{Prime}
+
+We say that an integer $p>1$ is prime if and only if its only positive divisors are 1 and $p$. Otherwise, we say that it is composite.
+
+Remark: The integer 1 is neither prime nor composite.
+
+\subsection{Linear Diophantine Equations}
+
+Equations with integer co-efficients for which integer solutions are sought, are called Diophantine equations. Diophantine equations are called linear if each term is a constant or a constant times a single variable of degree 1.
+
+\subsection{Congruent}
+
+Let $a, b, m\in\mathbb{Z}$ with $m>1$. We say that $a\equiv b \pmod{m}$ if and only if $m\mid (a-b)$. Similarly, $a\not\equiv b\pmod{m}$ if and only if $m\nmid (a-b)$.
+
+\subsection{Equivalence Relations}
+
+An equivalence relation such as $=$ must satisfy the following three properties:
+
+(1) Reflexive: $a=a$.
+
+(2) Symmetric: If $a=b$, then $b=a$.
+
+(3) Transitive: If $a=b\land b=c$, then $a=c$.
+
+\subsection{Linear Congruence - Def. 23.2}
+
+A relation of the form $ax\equiv c\pmod{m}$ is called a linear congruence in the variable $x$.
+
+\subsection{Congruence Class - Def. 24.1}
+
+The congruence class modulo $m$ of the positive integer $a$ is the set of integers
+$$[a]_m=\{x\in\mathbb{Z}: x\equiv a\pmod{m}\}.$$
+
+If the modulus is clear, write $[a]$ instead of $[a]_m$.
+
+Note: $[0]_4=[4]_4=[8]_4=...$ and $[0]_4$ has infinitely many representations.
+
+\vspace{1em}
+
+Examples:
+$$[0]_4=\{x\in\mathbb{Z}: x\equiv 0\pmod{4}\}=\{..., -8, -4, 0, 4, 8, ...\}=\{4k: k\in\mathbb{Z}\}$$
+$$[1]_4=\{x\in\mathbb{Z}: x\equiv 1\pmod{4}\}=\{..., -7, -3, 1, 5, 9, ...\}=\{4k+1: k\in\mathbb{Z}\}$$
+$$[2]_4=\{x\in\mathbb{Z}: x\equiv 2\pmod{4}\}=\{..., -6, -2, 2, 6, 10, ...\}=\{4k+2: k\in\mathbb{Z}\}$$
+$$[3]_4=\{x\in\mathbb{Z}: x\equiv 3\pmod{4}\}=\{..., -5, -1, 3, 7, 11, ...\}=\{4k+3: k\in\mathbb{Z}\}$$
+
+\subsection{$\mathbb{Z}_m$ - Def. 24.3}
+
+We define $\mathbb{Z}_m$ to be the set of $m$ congruence classes
+$$\mathbb{Z}_m=\{[0], [1], [2], [3], ..., [m-1]\}$$
+
+Addition: $[a]+[b]=[a+b]$
+
+Subtraction: $[a]-[b]=[a-b]$
+
+Multiplication: $[a]\cdot [b]=[a\cdot b]$
+
+\subsection{Multiplicative Inverse - Def. 24.9}
+
+In $\mathbb{Z}_m$, an element $[a]^{-1}$ is called the multiplicative inverse of $[a]$ if and only if $[a]\cdot [a]^{-1}=[1]$.
+
+Division by $[a]\in\mathbb{Z}_m$ is defined as multiplication by $[a]^{-1}\in\mathbb{Z}_m$ if $[a]^{-1}$ exists.
+
+\subsection{Imaginary Number - Def. 29.1}
+
+The imaginary number $i$ has the property that $i^2=-1$.
+
+\subsection{Complex Number in Standard Form - Def. 29.2}
+
+A complex number $z$ in standard form is an expression of the form $x+yi$ where $x, y\in \mathbb{R}$.
+
+$$\mathbb{C}=\{x+yi: x, y\in \mathbb{R}\}$$
+
+Remark: $\mathbb{N}\subset \mathbb{Z}\subset \mathbb{Q}\subset \mathbb{R}\subset \mathbb{C}$
+
+\subsection{$\Re(z)$ and $\Im(z)$}
+
+$\forall z=x+yi$ with $x, y\in \mathbb{R}$, the real part is $\Re(z)=x$ and the imaginary part is $\Im(z)=y$.
+
+\subsection{Purely Real and Purely Imaginary - Def 29.6}
+
+$\forall z\in \mathbb{C}$, we say that $z$ is purely real if and only if $\Im(z)=0$, and we say that $z$ is purely imaginary if and only if $\Re(z)=0$.
+
+Remark: $0$ is both purely real and purely imaginary.
+
+\subsection{Equality in $\mathbb{C}$ - Def. 29.7}
+
+The complex numbers $z=x+yi$ and $w=u+vi$, with $u, v, w, x, y, z\in \mathbb{R}$ are equal if and only if $x=u$ and $y=v$.
+
+\subsection{Addition in $\mathbb{C}$ - Def. 29.8}
+
+Let $a, b, c, d\in \mathbb{R}$. Then,
+$$(a+bi)+(c+di)=(a+c)+(b+d)i.$$
+
+\subsection{Multiplication in $\mathbb{C}$ - Def. 29.10}
+
+Let $a, b, c, d\in \mathbb{R}$. Then,
+$$(a+bi)(c+di)=(ac-bd)+(ad+bc)i.$$
+
+\subsection{Division by a Complex Number}
+
+In $\mathbb{C}, \frac{z_1}{z_2}=z_1(z_2^{-1})$ if $z_2\neq 0$.
+
+\subsection{Exponents in $\mathbb{C}$}
+
+Let $z\in \mathbb{C}$ and $k, m, n\in \mathbb{N}$. We define
+
+(1) $z^0=1, z^1=z$, and $z^{k+1}=z\cdot z^k$
+
+(2) $(z^n)^m=z^{nm}\land z^n\cdot z^m=z^{n+m}$
+
+\subsection{Complex Conjugate}
+
+$\forall z=a+bi$ where $a, b\in \mathbb{R}$, the complex conjugate of $z$ is the complex number
+$$\overline{z}=a-bi.$$
+
+\subsection{Modulus - Def 31.1}
+
+$\forall z=x+yi$, the modulus of $z$ is the non-negative real number $|z|=\sqrt{x^2+y^2}$.
+
+\subsection{Complex Plane - Def 31.8}
+
+We represent $z=x+yi$ by $(x, y)=(\Re(z), \Im(z))$ in the complex plane.
+
+\subsection{Polar Coordinates - Def. 32.1}
+
+Point $P$ has polar coordinates $(r, \theta)$ if and only if $r$ is the distance from the origin to $P$, and $\theta$ is the angle, in radians counterclockwise between the polar axis and line $OP$.
+
+Remarks:
+
+(1) $r\in \mathbb{R}$
+
+(2) $\theta$ can be any real number, positive or negative (but often in $[0, 2\pi)$).
+
+(3) $(0, \theta)$ represents the origin for any angle $\theta$
+
+(4) For any $k\in \mathbb{Z}$, the polar coordinates $(r, \theta +2\pi k)$ represent the same point
+
+\subsection{Conversion: Polar and Cartesian}
+
+Polar to Cartesian: we have that $x=r\cos(\theta)\land y=r\sin(\theta)$.
+
+Cartesian to Polar: we have that $r=\sqrt{x^2+y^2}\land \theta=\arctan(\frac{y}{x})$ and keep track of the quadrant.
+
+\subsection{Polar form of $z$}
+
+The polar form of $z\in \mathbb{C}$ is $z=r(\cos(\theta), i\sin(\theta))=r\mathrm{cis}(\theta)$.
+
+\subsection{Complex Exponential - Def. 33.3}
+
+We define the complex exponential function as $e^{i\theta}=\mathrm{cis}(\theta)$.
+
+\subsection{Polar Exponential - Def. 33.4}
+
+Since $e^{i\theta}=\mathrm{cis}(\theta)$, the polar exponential form of a complex number $z=r\mathrm{cis}(\theta)$ can now be written as $z=re^{i\theta}.$
+
+Remark: $e^{i\pi}+1=0$.
+
+\subsection{Polynomial Reducibility - Def. 36.4}
+
+A polynomial of positive degree is a reducible polynomial when it can be written as the product of two polynomials of positive degree.
+
+Otherwise, we say that the polynomial is irreducible.
+
+A polynomial refers to a polynomial in $\mathbb{R}[x]$ or $\mathbb{C}[x]$.
+
+
+
+\newpage
+\section{Theorems}
+
+\subsection{TD: Transitivity of Divisibility - Proposition 6.6}
+
+For all integers $a$, $b$, $c$, if $a\vert b$ and $b\vert c$ then $a\vert c$.
+
+\subsection{Proposition 8}
+
+For all integers $a$, $b$, $c$, if $a\vert b$ or $a\vert c$ then $a\vert bc$.
+
+\subsection{DIC: Divisibility of Integer Combinations - Proposition 6.8}
+
+\begin{equation*}
+    \forall a, b, c\in \mathbb{Z}, (a\vert b \land a\vert c) \Leftrightarrow (\forall x, y, a\vert bx+cy).
+\end{equation*}
+
+\textit{Remark:}
+The converse of a statement depends on its syntactic form and is not purely logical. Therefore, as written in lecture, the "sloppy" converse of the DIC is not true, whereas this version of the DIC has an "if and only if" relationship. Precisely, rewriting the DIC as
+\begin{equation*}
+    \forall a, b, c, x, y\in \mathbb{Z}, (a\vert b \land a\vert c) \Rightarrow (a\vert bx+cy)
+\end{equation*}
+is valid. However, its literal converse (denoted as "sloppy" in lecture)
+\begin{equation*}
+    \forall a, b, c, x, y\in \mathbb{Z}, (a\vert bx+cy) \Rightarrow (a\vert b \land a\vert c)
+\end{equation*}
+is false.
+In conclusion, quantify variables according to when they appear in the statements. More "sloppy" quantifying practice may cause undesired results.
+
+\subsection{Proposition 1}
+
+For all real numbers $b$, we have $b\le |b|$.
+
+\subsection{BBD: Bounds by Divisibility - Proposition 12.2}
+
+For all integers a, b, $(b\mid a\land a\neq 0)\Rightarrow b\le |a|$.
+
+\subsection{DA: Division Algorithm - Proposition 12.3}
+
+If $a, b\in \mathbb{Z}$ and $b>0$, then $\exists$ unique integers $q$ and $r$ such that $a=qb+r$ and $0\le r< b$.
+
+\subsection{GCD WR: GCD with Remainders - Proposition 13.1}
+
+If $a, b, q, r\in \mathbb{Z}$ such that $a=qb+r$, then $\gcd(a, b) = \gcd(b, r)$.
+
+\subsection{GCD CT: GCD Characterization Theorem - Theorem 14.1}
+
+$\forall a, b, d\in \mathbb{Z}$ with $d\ge 0$, $(d\mid a \land d\mid b\land (\exists s, t\in\mathbb{Z}, as+bt=d))\Rightarrow d=\gcd(a, b).$
+
+\subsection{BL: Bézout's Lemma - Proposition 14.5}
+
+If $a, b\in \mathbb{Z}$ and $d=\gcd(a, b)$, then $\exists s, t\in \mathbb{Z}$ such that $as+bt=d$.
+
+Remark: GCD CT is useful when gcd is in the conclusion, and BL is useful when gcd is in the hypothesis.
+
+\subsection{CDDGCD: Common Divisor Divides GCD - Proposition 15.7}
+
+$\forall a, b, c\in \mathbb{Z}$, $(c\mid a\land c\mid b)\Rightarrow c\mid \gcd(a, b)$.
+
+\subsection{CCT: Coprimeness Characterization Theorem - Proposition 16.5}
+
+Let $a, b\in \mathbb{Z}$. Then, $\gcd(a, b)=1$ if and only if $\exists s, t\in\mathbb{Z}$ with $as+bt=1$.
+
+\subsection{DB GCD: Division by the GCD - Proposition 16.6}
+
+Let $a, b\in\mathbb{Z}$. Then, $(\gcd(a, b)=d\land d\neq 0)\Rightarrow \gcd(\frac{a}{d}, \frac{b}{d})=1$.
+
+\subsection{CAD: Coprimeness of Divisibility - Prop 16.8}
+
+$\forall a, b, c\in\mathbb{Z}$, $(c\mid ab \land \gcd(a, c)=1)\Rightarrow c\mid b$.
+
+\subsection{PF: Prime Factorization - Prop 17.4}
+
+Every integer greater than 1 can be written as a product of prime factor(s).
+
+\subsection{ET: Euclid's Theorem - Prop 17.5}
+
+There are infinitely many prime numbers.
+
+\subsection{EL: Euclid's Lemma - Cor 17.6}
+
+$\forall a,b,p \in \mathbb{Z}$ where $p$ is prime, $p\mid ab\Rightarrow (p\mid a\lor p\mid b)$.
+
+\subsection{Generalized EL - Prop 17.8}
+
+$\forall p, a_1, a_2, ..., a_n\in\mathbb{Z}$ where $p$ is prime, $p\mid a_1a_2...a_n\Rightarrow p\mid a_i$ for some $i\in\{1, 2, ..., n\}$.
+
+\subsection{UFT: Unique Factorization Theorem - Thm 18.1}
+
+$\forall n\in\mathbb{Z}$ where $n>1$, $n$ can be written as a product of prime factors uniquely, up to the order of the factors.
+
+\subsection{FPF: Finding a Prime Factor - Prop 18.3}
+
+$\forall n\in\mathbb{Z}$ where $n>1$, $n$ is either prime or contains a prime factor $p\le \sqrt{n}$.
+
+\subsection{DFPF - Prop 18.5}
+
+$\forall n, c\in\mathbb{N}$, and let
+$$n=p_1^{a_1}p_2^{a_2}...p_k^{a_k}$$
+be a way to represent $n$ as a product of the distinct primes $p_1, p_2, ..., p_k$, where some or all of the exponents may be zero.
+
+The integer $c$ is a positive divisor of $n$ if and only if $c$ can be represented as a product
+$$c=p_1^{b_1}p_2^{b_2}...p_k^{b_k}$$
+where $0\le b_i\le a_i$ for $i=1, 2, ..., k$.
+
+Remark: Let $n\in\mathbb{Z}$ where $n>1$, whose unique prime factorization is
+$$n=\displaystyle\prod_{i=1}^{k}p_i^{e_i}.$$
+Then, the number of positive divisors of $n$ is $\displaystyle\prod_{i=1}^k(e_i+1)$.
+
+\subsection{GCD PF: GCD Prime Factorization - Prop 18.12}
+
+Let $a, b\in\mathbb{N}$. Let $a=\displaystyle\prod_{i=1}^kp_i^{a_i}$ and $b=\displaystyle\prod_{i=1}^kp_i^{b_i}$ with distinct primes $p_1, p_2, ..., p_k$, where $a_i, b_i$ are non-negative integers for $i=1, 2, ..., k$. Then, 
+$$\gcd(a, b)=\displaystyle\prod_{i=1}^kp_i^{d_i}$$
+where $d_i=\min\{a_i, b_i\}$ for $i=1, 2, ..., k$.
+
+\subsection{LDET1: Linear Diophantine Equation Theorem Part 1 - Thm 19.3}
+
+Let $a, b, c\in\mathbb{Z}$ with $a$ and $b$ both non-zero. Let $d=\gcd(a, b)$. The linear Diophantine equation $ax+by=c$ has an integer solution if and only if $d\mid c$.
+
+Examples:
+
+Since $\gcd(80, 15) = 5$,
+
+(a) $80x+15y=45$
+
+Since $5\mid 45$, there exists an integer solution.
+
+(b) $80x+15y=12$
+
+Since $5\nmid 12$, there does not exist an integer solution.
+
+\subsection{LDET2: Linear Diophantine Equation Thm Part 2 - Thm 19.6}
+
+Let $a, b, c\in\mathbb{Z}$ with $a$ and $b$ both non-zero. Let $d=\gcd(a, b)$. If $\exists x_0, y_0\in\mathbb{Z}$, $ax_0+by_0=c$, then the complete integer solution to the linear Diophantine equation $ax+by=c$ is:
+$$\{(x, y): x=x_0+\frac{b}{d}n, y=y_0-\frac{a}{d}n, n\in\mathbb{Z}\}$$.
+
+Example:
+
+Find all integer solutions to $80x+15y=45$.
+
+Let $d=\gcd(80, 15)=5$ and a particular solution to $80x+15y=45$ is $(x, y)=(9, -45)$.
+
+By LDET2, the complete solution is
+$$\{(x, y): x=9+3n, y=-45-16n, n\in\mathbb{Z}\}$$.
+
+Check:
+
+$$80x+15y=80(9+3n)+15(-45-16n)=720+240n-675-240n=45$$
+
+\subsection{CER: Congruence Is An Equivalence Relation - Prop. 21.2}
+
+Let $a, b, c\in\mathbb{Z}$. Then
+
+(1) Reflexive: $a\equiv a\pmod{m}$
+
+(2) Symmetric: If $a\equiv b\pmod{m}$, then $b\equiv a\pmod{m}$
+
+(3) If $a\equiv b\pmod{m}\land b\equiv c\pmod{m}$, then $a\equiv c\pmod{m}$.
+
+\subsection{Proposition 2 - Prop. 21.4}
+
+Let $a_1, a_2, b_1, b_2\in\mathbb{Z}$. If $a_1\equiv b_1\pmod{m}\land a_2\equiv b_2\pmod{m}$, then
+
+(1) $a_1+a_2\equiv b_1+b_2\pmod{m}$
+
+(2) $a_1-a_2\equiv b_1-b_2\pmod{m}$
+
+(3) $a_1a_2\equiv b_1b_2\pmod{m}$
+
+Example:
+
+Since $15\equiv 1\pmod{7}$ and $5\equiv -2\pmod{7}$, we have that
+
+(1) $20\equiv -1\pmod{7}$
+
+(2) $10\equiv 3\pmod{7}$
+
+(3) $75 \equiv -2 \pmod{7}$
+
+\subsection{CAM: Congruence Add and Multiply - Prop. 21.7}
+
+$\forall n\in\mathbb{N}$ and $\forall a_1, a_2, ..., a_n, b_1, b_2, ..., b_n\in\mathbb{Z}$, if $\forall 1\le i\le n, a_i\equiv b_i\pmod{m}$, then
+
+(1) $a_1 + a_2 + ... a_n \equiv b_1 + b_2 + ... + b_n\pmod{m}$
+
+(2) $a_1a_2...a_n\equiv b_1b_2...b_n\pmod{m}$
+
+\subsection{CP: Congruence Power - Prop. 21.8}
+
+$\forall n\in\mathbb{N}$ and $\forall a, b\in\mathbb{Z}$, if $a\equiv b\pmod{m}$, then $a^n\equiv b^n\pmod{m}$.
+
+\subsection{CD: Congruence Divide - Prop. 21.13}
+
+$\forall a, b, c\in\mathbb{Z}$, if $ac\equiv bc\pmod{m}\land \gcd(c, m)=1$, then $a\equiv b\pmod{m}$.
+
+\subsection{CISR: Congruent Iff Same Remainder - Prop. 22.1}
+
+$\forall a, b\in\mathbb{Z}$, $a\equiv b\pmod{m}$ if and only if $a$ and $b$ have the same remainders when divided by $m$.
+
+\subsection{CTR: Congruent to Remainder - Prop. 22.3}
+
+$\forall a, b\in\mathbb{Z}$ with $0\le b < m$, $a\equiv b\pmod{m}$ if and only if $a$ has a remainder of $b$ when divided by $m$.
+
+\subsection{Proposition 8 - Prop. 22.6}
+
+$\forall a\in\mathbb{Z}$ with $a\ge 0$, $3\mid a$ if and only if the sum of the decimal digits in $a$ is divisible by 3.
+
+\subsection{Proposition 9 - Prop. 22.8}
+
+$\forall a\in\mathbb{Z}$ with $a\ge 0$, $11\mid a$ if and only if in the decimal representation of $a$ in base 10, the difference between the sum of digits in even placements and the sum of digits in odd placements is divisible by 11.
+
+\subsection{LCT: Linear Congruence Theorem - Thm 23.6}
+
+$\forall a, c, m\in\mathbb{Z}$ with $a\neq 0\land m>0$, let $d=\gcd(a, m)$ so $d\neq 0$. The linear congruence $ax\equiv c\pmod{m}$ has a solution if and only if $d\mid c$. If $x=x_0$ is one particular solution, then the complete set of solutions is
+$$\{x\in \mathbb{Z}: x\equiv x_0\pmod{\frac{m}{d}}\}$$
+or equivalently
+$$\{x\in\mathbb{Z}: x\equiv x_0, x_0+(1)(\frac{m}{d}), x_0+(2)(\frac{m}{d}), ..., x_0+(d-1)(\frac{m}{d}) \pmod{m}\}.$$
+
+\subsection{MAT: Modular Arithmetic Thm - Thm. 24.14}
+
+$\forall a, c\in\mathbb{Z}$ with $a\neq 0$, the equation $[a][x]=[c]$ in $\mathbb{Z}_m$ has a solution if and only if $d\mid c$, where $d=\gcd(a, m)$.
+
+If $[x]=[x_0]$ is one solution, then the complete solution is
+$$\{[x_0], [x_0+(1)(\frac{m}{d})], [x_0 + (2)(\frac{m}{d})], ..., [x_0+(d-1)(\frac{m}{d})]\}.$$
+
+\subsection{INV $\mathbb{Z}_m$: Inverse in $\mathbb{Z}_m$ - Prop. 24.15}
+
+Let $[a]\in \mathbb{Z}_m$. We have that $[a]^{-1}$ exists if and only if $gcd(a, m)=1$.
+
+\subsection{INV $\mathbb{Z}_p$: Inverse in $\mathbb{Z}_p$ - Prop. 24.16}
+
+For all prime numbers $p$ and non-zero elements $[a]$ in $\mathbb{Z}_p$, there exists a unique $[a]^{-1}$.
+
+\subsection{FlT: Fermat's little Theorem - Thm. 25.1}
+
+For all integers $a$ and prime numbers $p$ with $p\nmid a$,
+$$a^{p-1}\equiv 1\pmod{p}.$$
+
+\subsection{FlT: Proof}
+
+Let $S=\mathbb{Z}_p\setminus \{[0]\}$. Let $[i]\in S$ be arbitrary. Since $\gcd(a, p)=1$, by the contrapositive of Euclid's Lemma, $p\nmid i\Rightarrow p\nmid ai$. Thus, $[ai]\in S$. Consider $[j], [k]\in S$, since $\gcd(a, p)=1$, $[aj]=[ak]\Rightarrow [j]=[k]$. As a result, $\forall [s]\in S$, $([as]\in S\land (\forall [s']\neq [s], [as']\neq [as]))$, and so
+$$[1\cdot 2\cdot ...\cdot (p-1)]=[(a\cdot 1)\cdot (a\cdot 2)\cdot ...\cdot (a\cdot (p-1))].$$
+Since $\gcd((p-1)!, p)=1$, we have that
+$$[1]=[a^{p-1}]\Leftrightarrow a^{p-1}\equiv 1\pmod{p}.$$
+\qedsymbol
+
+\subsection{FlT with Congruence Classes - Thm. 25.5}
+
+For all prime numbers $p$ and $[a]\in \mathbb{Z}_p$ with $[a]\neq [0]$,
+$$[a^{p-1}]=[1].$$
+
+\subsection{FlT Corollary - Cor. 25.9}
+
+For all integers $a$ and prime numbers $p$,
+$$a^p\equiv a\pmod{p}.$$
+
+\subsection{CRT: Chinese Remainder Theorem - Thm 25.11}
+
+$\forall a_1, a_2 \in \mathbb{Z}$ and $m_1, m_2\in\mathbb{N}$, if $\gcd(m_1, m_2)=1$, then the simultaneous congruences
+\[
+\begin{cases}
+n \equiv a_1 \pmod{m_1},\\
+n \equiv a_2 \pmod{m_2}.
+\end{cases}
+\]
+have a unique solution modulo $m_1m_2$.
+
+If $n=n_0$ is one solution, then the complete solution is
+$$\{n\in\mathbb{Z}: n\equiv n_0\pmod{m_1m_2}\}.$$
+
+\subsection{GCRT: Generalized Chinese Remainder Theorem - Thm 26.1}
+
+$\forall k, m_1, m_2, ..., m_k\in\mathbb{N}$ and $a_1, a_2, ..., a_k\in\mathbb{Z}$, if $\gcd(m_i, m_j)=1\forall i\neq j$, then the simultaneous congruences
+\[
+\begin{cases}
+n\equiv a_1\pmod{m_1} \\
+n\equiv a_2\pmod{m_2} \\
+... \\
+n\equiv a_k\pmod{m_k}
+\end{cases}
+\]
+have a unique solution modulo $m_1m_2...m_k$.
+If $n=n_0$ is one integer solution, then the complete solution is 
+$$\{n\in\mathbb{Z}: n\equiv n_0\pmod{m_1m_2...m_k}\}.$$
+
+\subsection{SMT: Splitting Modulus - Thm 26.5}
+
+$\forall a\in\mathbb{Z}$ and $m_1, m_2\in\mathbb{N}$, if $\gcd(m_1, m_2)=1$, then the simultaneous congruences
+\[
+\begin{cases}
+x\equiv a\pmod{m_1} \\
+x\equiv a\pmod{m_2}
+\end{cases}
+\]
+have exactly the same solutions as $x\equiv a\pmod{m_1m_2}$.
+
+\subsection{RSA Works - Thm 27.3}
+
+$\forall p, q, n, M, C, R, e, d\in\mathbb{N}$ if
+
+(1) $p$ and $q$ are distinct primes,
+
+(2) with $n=pq$,
+
+(3) $ed\equiv 1\pmod{\phi}$ where $\phi=(p-1)(q-1)$ and $1<e, d<\phi$
+
+(4) $0\le M<n$ (long messages are broken into blocks of appropriate size)
+
+(5) $c\equiv M^e\pmod{n}$ where $0\le C<n$ (encryption rule), 
+
+(6) $R\equiv c^d\pmod{n}$ where where $0\le R<n$ (decryption rule),
+
+then $R=M$.
+
+\subsection{Proposition 1 - Prop. 29.13}
+
+$\forall z\in \mathbb{C}$, the multiplicative inverse of $z$ exists if and only if $z\neq 0$. For $z=a+bi\neq 0$, the inverse is unique and is given by $z^{-1}=\frac{a-bi}{a^2+b^2}$
+
+\subsection{PCA: Properties of Complex Arithmetic - Prop. 30.1}
+
+$\forall u, v, z\in \mathbb{C}$, we have
+
+(1) Associative addition: $(u+v)+z=u+(v+z)$
+
+(2) Commutative addition: $u+v=v+u$
+
+(3) Additive identity: $0=0+0i$, where $z+0=z$
+
+(4) Additive inverse: $z+(-z)=0$, where $z=a+bi\Rightarrow -z=-a-bi$
+
+(5) Associative multiplication: $(uv)z=u(vz)$
+
+(6) Commutative multiplication: $uv=vu$
+
+(7) Multiplicative identity: $1=1+0i$, where $1z=z$
+
+(8) Multiplicative inverse: If $z=a+bi\neq 0$, then $z^{-1}=\frac{a-bi}{a^2+b^2}$, where $zz^{-1}=1$
+
+(9) Distributive multiplication: $z(u+v)=zu+zv$
+
+\subsection{PCJ: Properties of Conjugates - Prop. 30.7}
+
+Let $z, w\in \mathbb{C}$. We have that
+
+(1) $\overline{\overline{z}}=z$
+
+(2) $\overline{z+w}=\overline{z}+\overline{w}$
+
+(3) $z+\overline{z}=2\Re(z)$ and $z-\overline{z}=2\Im(z)i$
+
+(4) $\overline{zw}=(\overline{z})(\overline{w})$
+
+(5) If $z\neq 0$, then $\overline{z^{-1}}=\overline{z}^{-1}$
+
+Corollary: $\overline{(\frac{w}{z})}=\frac{\overline{w}}{\overline{z}}$
+
+\subsection{PM: Properties of Modulus - Prop. 31.4}
+
+Let $z, w\in \mathbb{C}$. Then,
+
+(1) $|z|=0\Leftrightarrow z=0$
+
+(2) $|\overline{z}|=|z|$
+
+(3) $z\cdot \overline{z}=|z|^2$
+
+(4) $|zw|=|z||w|$
+
+(5) If $z\neq 0$, then $|z^{-1}|=|z|^{-1}=\frac{1}{|z|}$
+
+\subsection{Corollary 5 - Cor. 31.7}
+
+(1) $\overline{z_1+z_2+...+z_n}=\overline{z_1}+\overline{z_2}+...+\overline{z_n}$
+
+(2) $\overline{z_1z_2...z_n}=\overline{z_1}\cdot\overline{z_2}\cdot...\cdot\overline{z_n}$
+
+(3)
+$|z_1z_2...z_n|=|z_1||z_2|...|z_n|$
+
+\subsection{TIQ: Triangle Inequality - Prop. 31.12}
+
+$\forall z, w\in \mathbb{C}, |z+w|\le |z|+|w|$.
+
+\subsection{PMC: Polar Multiplication in $\mathbb{C}$ - Prop. 32.13}
+
+$\forall z_1=r_1\mathrm{cis}(\theta_1), z_2=r_2\mathrm{cis}(\theta_2)$,
+$$z_1z_2=r_1r_2\mathrm{cis}(\theta_1+\theta_2).$$
+
+\subsection{DMT: DeMoivre's Theorem - Thm. 32.15}
+
+$\forall \theta\in \mathbb{R}, n \in \mathbb{Z}$,
+$$(\mathrm{cis}(\theta))^n=\mathrm{cis}(n\theta).$$
+
+Proof:
+
+(1) $n\in \mathbb{N}$ by POMI
+
+(2) $n=0$ is trivial
+
+(3) $\forall n<0$, let $m=-n$.
+
+\begin{align*}
+&(\mathrm{cis}\theta)^n \\
+=&\frac{1}{(\mathrm{cis}\theta)^m} \\
+=&\frac{1}{\mathrm{cis}(m\theta)} \\
+=&\frac{\cos(m\theta)-i\sin(m\theta)}{\cos^2(m\theta)+\sin^2(m\theta)} \\
+=&\cos(m\theta)-i\sin(m\theta) \\
+=&\cos(-m\theta)+i\sin(-m\theta) \\
+=&\mathrm{cis}(n\theta).
+\end{align*}
+
+Corollary: $\forall z=r\mathrm{cis}(\theta)\in \mathbb{C}$ with $|z|\neq 0\lor n\ge 0$, $n\in \mathbb{Z}$, $z^n=r^n\mathrm{cis}(n\theta).$
+
+\subsection{CNRT: Complex $n$-th Roots - Thm. 33.9}
+
+$\forall a=r\mathrm{cis}(\theta), n\in \mathbb{N}$, the complex $n$th roots of $a$ are
+$$r^\frac{1}{n}\mathrm{cis}(\frac{\theta+2k\pi}{n})$$
+for $k=0, 1, ..., n-1.$
+
+Remarks:
+
+(1) $r^\frac{1}{n}$ is the unique real non-negative nth root of $r$.
+
+(2) $a$ has exactly $n$ different complex $nth$ roots.
+
+(3) All nth roots lie on a circle centered at the origin spaced by angles of $\frac{2\pi}{n}$.
+
+\subsection{Proposition 12 Quadratic Formula - Prop. 34.3}
+
+$\forall a, b, c\in \mathbb{C}$ with $a\neq 0$, the solutions to $az^2+bz+c=0$ are $z=\frac{-b\pm w}{2a}$, where $w$ is the solution to $w^2=b^2-4ac$.
+
+\subsection{FTA: Fundamental Theorem of Algebra - Thm. 36.1}
+
+$\forall f(z)\in \mathbb{C}[z]$ with $\deg(f(z))\ge 1$, $\exists z_0\in \mathbb{C}$, $f(z_0)=0$.
+
+\subsection{CPN: Complex Polynomials of Degree $n$ Have $n$ Roots - Thm. 36.2}
+
+If $f(z)$ is a complex polynomial of degree $n\ge 1$, then $\exists c_1, c_2, ..., c_n\in \mathbb{C}$ such that $f(z)=c(z-c_1)(z-c_2)...(z-c_n)$. The roots of $f(z)$ are $c_1, c_2, ..., c_n$.
+
+\subsection{CJRT: Conjugate Roots - Thm. 36.7}
+
+$\forall f(x)\in \mathbb{R}[x]$, if $c\in \mathbb{C}$ is a root of $f(x)$, then $\overline{c}$ is a root of $f(x)$.
+
+\subsection{Lemma 17 - Thm. 36.10}
+
+$\forall c\in \mathbb{C}, (x-c)(x-\overline{c})\in \mathbb{R}[x]$.
+
+\subsection{RFRP: Real Factors of Real Polynomials - Thm. 36.11}
+
+$\forall f(x)\in \mathbb{R}[x]$ with positive degree, $f(x)$ can be written as a product of real linear and real quadratic factors.
+
+\end{document}

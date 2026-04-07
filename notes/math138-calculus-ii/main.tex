@@ -1,24 +1,578 @@
-\documentclass[11pt]{article}
-\usepackage[margin=1in]{geometry}
-\usepackage{amsmath, amssymb}
+\documentclass{article}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{graphicx} % Required for inserting images
+\usepackage{titlesec}
+\usepackage{hyperref}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
 
-\title{MATH 138 Calculus II Notes}
-\author{Unofficial Course Notes}
-\date{}
+\hypersetup{
+    colorlinks=true,       % false: boxed links; true: colored links
+    linkcolor=blue,        % color of internal links (sections, etc.)
+    citecolor=blue,        % color of citation links
+    filecolor=magenta,     % color of file links
+    urlcolor=cyan,         % color of external hyperlinks
+    pdfpagemode=UseOutlines
+}
+
+\titleformat{\subsection}
+  {\large\itshape}
+  {\thesubsection}
+  {1em}
+  {}
 
 \begin{document}
-\maketitle
 
-\section*{Disclaimer}
-These notes are unofficial and may contain mistakes.
+\begin{center}
+    {\LARGE \textbf{MATH 137 References}}\\[0.8em]
+    {\large Fall 2025}\\[0.5em]
+\end{center}
 
-\section{Integration by Parts}
-For differentiable $u(x)$ and $v(x)$,
-\[
-  \int u \, dv = uv - \int v \, du.
-\]
+\setlength{\parindent}{0pt}
 
-\section{Improper Integrals}
-Evaluate convergence by rewriting as a limit and applying comparison tests when useful.
+\tableofcontents
+\newpage
+
+\section{Definitions}
+
+\subsection{Even and Odd Functions (L2)}
+
+$\forall x$ in the domain of $f$, we say that a function is even if and only if $f(x) = f(-x)$, odd if and only if $f(x) = -f(-x)$.
+
+\subsection{Sequence Convergence/Divergence (L4)}
+
+We say that the sequence $\{a_n\}$ converges to $L$, written as $\displaystyle \lim_{n\to\infty}a_n$ or $a_n\rightarrow L$, if and only if
+$$\forall \epsilon >0, \exists N\in \mathbb{R}, n>N\Rightarrow|a_n-L|<\epsilon.$$
+
+If no such $L$ exists, we say that the sequence diverges.
+
+\subsection{Alternate Definitions to Sequence Convergence (L5)}
+
+The statement $(1)\displaystyle \lim_{n\to \infty}a_n=L$ is equivalent to:
+
+(2) $\forall \epsilon>0$, the interval $(L-\epsilon, L+\epsilon)$ contains a tail of $\{a_n\}$.
+
+(3) $\forall \epsilon>0$, the number of elements of $\{a_n\}$ that do not lie in $(L-\epsilon, L+\epsilon)$ is finite.
+
+(4) All intervals $(a, b)$ containing $L$ contains a tail of $\{a_n\}$.
+
+(5) $\forall$ intervals $(a, b)$ containing $L$, the number of elements of $\{a_n\}$ that do not lie in $(a, b)$ is finite.
+
+\subsection{Divergence to the Infinities (L6)}
+
+We say that a sequence $\{a_n\}$ diverges to $\infty$, or $\displaystyle \lim_{n\to \infty}a_n=\infty$, if and only if
+$$\forall m>0, \exists N\in \mathbb{R}, n>N\Rightarrow a_n>m.$$
+
+Similarly, $\displaystyle\lim_{n\to\infty}a_n=-\infty$ if and only if
+$$\forall m<0, \exists N\in \mathbb{R}, n>N\Rightarrow a_n<m.$$
+
+Alternatively, $\displaystyle\lim_{n\to \infty}a_n=\infty$ if and only if $\forall m>0$, the interval $(m, \infty)$ contains a tail of $\{a_n\}$, and $\displaystyle\lim_{n\to\infty}a_n=-\infty$ if and only if $\forall m<0$, the interval $(-\infty, m)$ contains a tail of $\{a_n\}$.
+
+\subsection{Monotonic Sequences (L8)}
+
+Let $\{a_n\}$ be a sequence.
+
+It is increasing if and only if $a_n\le a_{n+1}$ for all $n\in \mathbb{N}$. (Strictly increasing if $a_n<a_{n+1}$.)
+
+It is decreasing if and only if $a_n\ge a_{n+1}$ for all $n\in \mathbb{N}$.(Strictly decreasing if $a_n>a_{n+1}$.)
+
+A sequence is monotic if and only if it is either increasing or decreasing.
+
+\subsection{Bounded Sets (L8)}
+
+Let $S\subset \mathbb{R}$.
+
+$S$ is bounded above if and only if $\exists \alpha\in\mathbb{R}$ such that $\forall x\in S, x\le \alpha$. We call all such $\alpha$ an upper bound of $S$.
+
+$S$ is bounded below if and only if $\exists \beta \in \mathbb{R}$ such that $\forall x\in S, x\ge \beta$. We call all such $\beta$ a lower bound of $S$.
+
+$S$ is bounded if and only if $S$ is both bounded above and bounded below.
+
+\subsection{Function Limits (L9)}
+
+Let $a, L\in \mathbb{R}$. For some function $f$ defined on an interval containing $a$ but not necessarily at $a$, we say that $\displaystyle\lim_{x\to a}f(x)=L$ if and only if
+$$\forall \epsilon>0, \exists\delta>0, 0<|x-a|<\delta\Rightarrow |f(x)-L|<\epsilon.$$
+
+\subsection{One Sided Limits (L12)}
+
+We say that $\displaystyle \lim_{x\to a^+}f(x)=L$ if and only if
+$$\forall \epsilon>0, \exists\delta >0, (|x-a|<\delta\land x>a)\Rightarrow |f(x)-L|<\epsilon$$.
+
+We say that $\displaystyle \lim_{x\to a^-}f(x)=L$ if and only if
+$$\forall \epsilon>0, \exists\delta >0, (|x-a|<\delta\land x<a)\Rightarrow |f(x)-L|<\epsilon$$.
+
+Remark: We have that $\displaystyle\lim_{x\to a}f(x)=L$ if and only if $\displaystyle \lim_{x\to a^+}f(x)=L$ and $\displaystyle \lim_{x\to a^-}f(x)=L$.
+
+\subsection{Limits Approaching Infinity (L13)}
+
+We say that L is the limit as $f$ approaches infinity, written as $\displaystyle\lim_{x\to \infty}f(x)=L$ if and only if
+$$\forall \epsilon>0, \exists N\in \mathbb{R}, x>N\Rightarrow |f(x)-L|<\epsilon.$$
+
+Similarly, we say that L is the limit as $f$ approaches negative infinity, written as $\displaystyle\lim_{x\to -\infty}f(x)=L$ if and only if
+$$\forall \epsilon>0, \exists N\in \mathbb{R}, x<N\Rightarrow |f(x)-L|<\epsilon.$$
+
+\subsection{Horizontal Asymptotes (L13)}
+
+We say that $f$ has a horizontal asymptotes at the line $y=L$ if and only if $$\displaystyle\lim_{x\to \infty}f(x)=L\lor \displaystyle\lim_{x\to -\infty}f(x)=L$$.
+
+Remark 1: Note that there can be 0, 1, or 2 horizontal asymptotes depending on the behavior of $f$ as $x$ approaches both positive and negative infinity.
+
+Remark 2: Note that $f$ can cross its horizontal asymptote an arbitrary number of times. That does not affect the validity of the horizontal asymptote.
+
+\subsection{Infinity to Infinity (L13)}
+
+We say that $\displaystyle\lim_{x\to \infty}f(x)=\infty$ if and only if
+$$\forall M>0, \exists N\in \mathbb{R}, x>N\Rightarrow f(x)>M$$.
+
+This definition applies in similar fashion to all cases where $\displaystyle\lim_{x\to \pm \infty}f(x)=\pm \infty$.
+
+\subsection{One Sided Infinity (L14)}
+
+We say that $\displaystyle\lim_{x\to a^+}f(x)=\infty$ if and only if
+$$\forall m>0, \exists \delta >0, a<x<a+\delta\Rightarrow f(x)>m.$$
+
+We say that $\displaystyle\lim_{x\to a^-}f(x)=\infty$ if and only if
+$$\forall m<0, \exists \delta >0, a-\delta<x<a\Rightarrow f(x)<m.$$
+
+We say that $\displaystyle\lim_{x\to a}f(x)=\infty$ if and only if $\displaystyle\lim_{x\to a^-}f(x)=\displaystyle\lim_{x\to a^+}f(x)=\infty$.
+
+The definition applies to $-\infty$ in the same fashion.
+
+\subsection{Vertical Asymptotes (L14)}
+We say that function $f$ has a vertical asymptote at line $x=a$ if and only if $\displaystyle\lim_{x\to a^-}f(x)=\pm\infty$ or $\displaystyle\lim_{x\to a^+}f(x)=\pm\infty$.
+
+\subsection{Continuity (L14)}
+
+We say that a function is continuous at $a$ if and only if $f$ is defined at $a$ and one of the following equivalent conditions are satisfied.
+
+(1) $\displaystyle\lim_{x\to a}f(x)=f(a)$.
+
+(2) $\forall \epsilon>0, \exists \delta>0, |x-a|<\delta\Rightarrow |f(x)-f(a)|<\epsilon$.
+
+(3) $\forall\{x_n\}, x_n\to a\Rightarrow f(x_n)\to f(a)$.
+
+If $f$ is not continuous at $a$, then we say that $f$ is discontinuous at $a$.
+
+\subsection{Open Interval Continuity (L15)}
+
+We say that a function $f$ is continuous on $(a, b)$ if and only if it is continuous at each $x\in (a, b)$. Note that $a, b$ can be $-\infty, \infty$, respectively.
+
+\subsection{Closed Interval Continuity (L15)}
+
+We say that a function $f$ is continuous on $[a, b]$ if it is continuous on $(a, b)$, and we also have $\displaystyle \lim_{x\to a^+}f(x)=f(a)$ and $\displaystyle \lim_{x\to b^-}f(x)=f(b)$.
+
+\subsection{Types of Discontinuities (L15)}
+
+(1) A discontinuity is a removable discontinuity if and only if $\displaystyle \lim_{x\to a} f(x)$ exists but does not equal $f(a)$, which is either not defined or has a different value. All discontinuities not of this type are non-removable.
+
+Remark: For removable discontinuities, we could redefine $f(a)$ and get a continuous function at $a$.
+
+(2) A discontinuity is a jump discontinuity if and only if $\displaystyle \lim_{x\to a^-}f(x)$ and $\displaystyle \lim_{x\to a^+}f(x)$ exist but do not agree.
+
+(3) A discontinuity is infinite if and only if $\displaystyle \lim_{x\to a^-}f(x)=\pm \infty$ or $\displaystyle \lim_{x\to a^+}f(x)=\pm \infty$.
+
+(4) A discontinuity is oscillatory if and only if $\displaystyle \lim_{x\to a}f(x)$ does not exist, but $f$ is bounded and oscillates infinitely often near $x=a$.
+
+Remark: These 4 types of discontinuities are not complete, but these are the only ones in this course.
+
+\subsection{Derivatives (L17)}
+
+The derivative of $f$ at $a$, denoted by $f'(a)$, is given by $\displaystyle \lim_{x\to a}\frac{f(x)-f(a)}{x-a}=\displaystyle\lim_{h\to 0}\frac{f(a+h)-f(a)}{h}$.
+
+\subsection{Derivative Notations (L18)}
+
+We also write $f'(x)$ as $\frac{d}{dx}f(x)$, and $f'(a)$ as $\left.\frac{d}{dx}f(x)\right|_{x=a}$.
+
+If $f$ is $n$ times differentiable, then we write the $nth$ derivative of $f$ as $f^{(n)}(x)=\frac{d^n}{dx^n}f(x)=\frac{d}{dx}(f^{(n-1)}(x))$. Here, $f'(x)=f^{(1)}(x)$ and $f''(x)=f^{(2)}(x)$.
+
+\subsection{Definition of e (L19)}
+
+We define $e$ to be the unique base of an exponential function with slope 1 through $(0, 1)$. Hence, $f(x)=e^x\Rightarrow \left.\frac{d}{dx}f(x)\right|_{x=0}=1$.
+
+\subsection{Linear Approximation (L21)}
+
+Let $f(x)$ be differentiable at $x=a$. The linear approximation (aka linearization or tangent line approximation) to $f(x)$ at $x=a$ is given by $$L_{a}^f(x)=f'(a)(x-a)+f(a).$$ If it is clear what function $f$ we are talking about, we sometimes write $L_{a}(x)$ instead.
+
+\subsection{Error in Linear Approximation (L21)}
+
+The error in linear approximation to approximate $f(x)$ is equal to
+$$|f(x)-L_{a}^f(x)|.$$
+
+\subsection{Global Extrema (L26)}
+
+Let $f(x)$ be a function defined on an interval $I$, and let $c\in I$. We say that $f$ has
+
+(1) a global minimum on $I$ at $x=c$ if and only if $f(c)\le f(x)$ for all $x\in I$.
+
+(2) a global maximum on $I$ at $x=c$ if and only if $f(x)\le f(c)$ for all $x\in I$.
+
+(3) a global extremum on $I$ at $x=c$ if and only if $f$ has either a global minimum or global maximum there.
+
+\subsection{Local Extrema (L26)}
+
+Let $f$ be a function. We say that $f$ has
+
+(1) a local minimum at $x=c$ if and only if there exists an open interval $(a, b)$ containing $c$ such that $f(c)\le f(x)$ for all $x\in (a, b)$.
+
+(2) a local maximum at $x=c$ if and only if there exists an open interval $(a, b)$ containing $c$ such that $f(c)\ge f(x)$ for all $x\in (a, b)$.
+
+(3) a local extremum at $x=c$ if and only if there is either a local maximum or local minimum.
+
+Remark: If $c$ is an endpoint of the domain of $f$, $c$ can never be a local extremum, even if it is a global extremum, since we cannot put an open interval around $c$.
+
+\subsection{Critical Point (L26)}
+
+We say that a function $f$ has a critical point at $x=c$ if and only if $f'(c)=0\lor f'(c)$ does not exist, where $c$ is in the domain of $f$.
+
+\subsection{Antiderivatives (L28)}
+
+Given a function $f(x)$, an antiderivative of $f$ is a function $F(x)$ such that $F'(x)=f(x)$. If $F'(x)=f(x)$ for all $x\in I$ for some interval $I$, then $F'(x)$ is an antiderivative for $f(x)$ on $I$.
+
+\subsection{Increasing and Decreasing Functions (L28)}
+
+Let $I$ be an interval and let $x_1, x_2\in I$. We say that $f(x)$ is
+
+(1) increasing on $I$ if and only if $f(x_1)\le f(x_2)$ for all $x_1<x_2$.
+
+(2) decreasing on $I$ if and only if $f(x_1)\ge f(x_2)$ for all $x_1<x_2$.
+
+Remark: The definitions of "strictly" increasing and decreasing are on strict inequalities.
+
+\subsection{Concavity (L29)}
+
+We say a function $f$ is concave up on an interval $I$ if and only if $\forall a, b\in I$, the secant line between $(a, f(a))$ and $(b, f(b))$ lies above the graph of $f(x)$. Similarly, if the secant line lies below $f(x)$, $f$ is concave down on $I$.
+
+\subsection{Point of Inflection (L29)}
+
+A point $(c, f(c))$ is called a point of inflection of $f(x)$ if and only if $f(x)$ is continuous at $x=c$ and the concavity of $f(x)$ changes at $x=c$.
+
+\newpage
+\section{Theorems}
+
+\subsection{The Triangle Inequality (L3)}
+
+$\forall a, b\in \mathbb{R}$, $|a+b|\le |a|+|b|$.
+
+\subsection{Uniqueness of Sequence Limits (L6)}
+
+If $\{a_n\}$ is a sequences that converges to $L$, then $L$ is unique.
+
+\subsection{Limit Laws for Sequences (L6)}
+
+Let $\{a_n\}$ and $\{b_n\}$ be sequences such that $a_n\to a\in \mathbb{R}$ and $b_n\to b\in \mathbb{R}$. Then,
+
+(1) $\forall c\in \mathbb{R}$, $\forall n, a_n=c\Rightarrow a=c$ (Constant Sequence Rule).
+
+(2) $\forall c\in\mathbb{R}, \{ca_n\}\to ca$ (Multiple of a Constant Rule).
+
+(3) $\{a_n+b_n\}\to a+b$ (Sum of Sequences Rule).
+
+(4) $\{a_nb_n\}\to ab$ (Product of Sequences Rule).
+
+(5) $b\neq 0\Rightarrow \{\frac{a_n}{b_n}\}\to \frac{a}{b}$ (Quotient of Sequences Rule).
+
+(6) If $\{a_n\}$ is non-negative and $\alpha>0$, then $\{a_n^\alpha\}\to a^\alpha$ (Power of a Sequence Rule).
+
+(7) $\forall k\in \mathbb{N}$, $\displaystyle \lim_{n\to \infty}a_{n+k}=a$ (Index Shift Rule).
+
+\subsection{Tandem Convergence Theorem for Sequences (L6)}
+
+If $\displaystyle\lim_{n\to \infty}\frac{a_n}{b_n}$ exists and $\displaystyle\lim _{n\to \infty}b_n=0$, then $\displaystyle\lim_{n\to\infty}a_n=0$.
+
+\subsection{Squeeze Theorem for Sequences (L7)}
+
+If $a_n\ge b_n\ge c_n$ for all $n\in \mathbb{N}, n\ge m$ for some $m\in \mathbb{N}$ and $a_n\to L, c_n\to L$, then $b_n\to L$.
+
+\subsection{MCT: Monotone Convergence Theorem (L8)}
+
+If a sequence is increasing and bounded above, then it converges to its least upper bound.
+
+If a sequence is decreasing and bounded below, then it converges to its greatest lower bound.
+
+Remark: We prove that a recursive sequence converges and find its limit by proving that it is increasing/decreasing and bounded above/below using induction, applying the MCT to show that it converges, and then using the shift rule to compute its limit.
+
+\subsection{Sequential Characterization of Limits (L10)}
+
+Let $a, L\in \mathbb{R}$. For some function $f$ defined on an interval containing $a$ but not necessarily at $a$, we say that $\displaystyle\lim_{x\to a}f(x)=L$ if and only if
+$$\forall \{x_n\}, (x_n\to a\land (\forall n\in \mathbb{N}, x_n\neq a))\Rightarrow f(x_n)\to L.$$
+
+Remark: We use the Sequential Chracterization of Limits to show that $\displaystyle\lim_{x\to a}f(x)$ does not exist by the following:
+
+(1) Find a sequence $\{x_n\}\to a\land (\forall n\in \mathbb{N}, x_n\neq a)$ such that $f(x_n)$ diverges.
+
+(2) Find sequences $\{x_n\}\to a\land (\forall n\in \mathbb{N}, x_n\neq a)$, $\{y_n\}\to a\land (\forall n\in \mathbb{N}, y_n\neq a)$ such that $\displaystyle\lim_{n\to \infty}x_n\neq\displaystyle\lim_{n\to \infty}y_n.$
+
+\subsection{Limit Laws for Functions (L11)}
+
+Let $f, g$ be functions and $a\in \mathbb{R}$ such that $\displaystyle\lim_{x\to a}f(x)=L$ and $\displaystyle\lim_{x\to a}g(x)=M$. Then,
+
+(1) $\forall c\in\mathbb{R}, f(x)=c\Rightarrow L=c$ (Constant Function Rule).
+
+(2) $\forall c\in\mathbb{R}, \displaystyle\lim_{x\to a}cf(x)=cL$ (Multiple of a Function Rule).
+
+(3) $\displaystyle\lim_{x\to a}f(x)+g(x)=L+M$ (Sum of Functions Rule).
+
+(4) $\displaystyle\lim_{x\to a}f(x)g(x)=LM$ (Product of Functions Rule).
+
+(5) $M\neq 0\Rightarrow \displaystyle\lim_{x\to a}\frac{f(x)}{g(x)}=\frac{L}{M}$ (Quotient of Functions Rule).
+
+(6) Let $\alpha>0$, $L>0\Rightarrow \displaystyle\lim_{x\to a}f(x)^\alpha=L^\alpha$ (Power of a Function Rule).
+
+\subsection{Tandem Convergence Theorem for Functions (L11)}
+
+If $\displaystyle\lim_{x\to a}\frac{f(x)}{g(x)}$ exists and $\displaystyle\lim_{x\to a}g(x)=0$, then $\displaystyle\lim_{x\to a}f(x)=0$.
+
+\subsection{Limits of Polynomials (L11)}
+
+If $p(x)$ is a polynomial function, then $\displaystyle\lim_{x\to a}p(x)=p(a)$.
+
+\subsection{Limits of Rationals (L11)}
+
+If $f(x)=\frac{p(x)}{q(x)}$ is a rational function, then:
+
+(1) $q(a)\neq 0\Rightarrow \displaystyle\lim_{x\to a}f(x)=f(a)$.
+
+(2) $q(a)=0\land p(a)\neq 0\Rightarrow \displaystyle \lim_{x\to a}f(x)$ does not exist.
+
+(3) If $p(a)=q(a)=0$, then divide out $(x-a)$ from $p(x)$ and $q(x)$ and repeat the process.
+
+\subsection{Squeeze Theorem for Functions (L11)}
+
+Let $f, g, h$ be functions defined on an interval $I$ containing $a\in \mathbb{R}$ but not necessarily at $a$. If $\forall x\in I\backslash \{a\}, g(x)\le f(x)\le h(x)$ and $\displaystyle\lim_{x\to a}g(x)=\displaystyle\lim_{x\to a}h(x)=L\in\mathbb{R}$, then $\displaystyle\lim_{x\to a}f(x)=L$.
+
+\subsection{Fundamental Trig Limit (L12)}
+
+$$\displaystyle\lim_{x\to 0}\frac{\sin x}{x}=1$$
+
+Remark 1: We can freely use the facts that $\displaystyle\lim_{x\to 0}\sin x=0$, $\displaystyle\lim_{x\to 0}\cos x=1$, and $\displaystyle\lim_{x\to 0}\tan x=0$.
+
+Remark 2: For problems asking us to evaluate the limit involving trigonometric functions, in cases that we can't use the Squeeze Theorem, we can try to construct fractions in the form of $\frac{\sin a}{a}$ where $a$ is defined in terms of $x$. Just make sure that $a$ is approaching the right value as $x$ is approaching a given value in the problem.
+
+\subsection{Squeeze Theorem at Infinity (L13)}
+
+Let $N\in\mathbb{R}$. If $\forall x\ge N, g(x)\le f(x)\le h(x)\land \displaystyle\lim_{x\to \infty}g(x)=\displaystyle\lim_{x\to \infty}h(x)=L$, then $\displaystyle\lim_{x\to \infty}f(x)=L$, including where $L=\pm\infty$.
+
+\subsection{Fundamental Log Limit (L13)}
+
+$$\displaystyle\lim_{x\to \infty}\frac{\ln(x)}{x}=0$$
+
+Remark: From examples shown in L13, $$\forall p>0, \displaystyle\lim_{x\to \infty}\frac{\ln(x^p)}{x}=\displaystyle\lim_{x\to \infty}\frac{\ln(x)}{x^p}=0.$$
+
+\subsection{Continuity of Inverses (L15)}
+
+Let $f(x)$ be invertible at $x=a$ with $f(a)=b$. Then $f^{-1}(y)$ is continuous at $y=b$.
+
+\subsection{Arithmetic Rules for Continuous Functions (L15)}
+
+Let $f$ and $g$ be continuous at $x=a$. Then
+
+(1) For any constant $c\in \mathbb{R}$, $cf(x)$ is continuous at $x=a$.
+
+(2) $f(x)+g(x)$ is continuous at $x=a$.
+
+(3) $f(x)g(x)$ is continuous at $x=a$.
+
+(4) If $g(a)\neq 0$, then $\frac{f(x)}{g(x)}$ is continuous at $x=a$.
+
+\subsection{Composition of Continuous Functions (L15)}
+
+If $f$ is continuous at $x=a$ and $g$ is continuous at $x=f(a)$, then $h=g\circ f$ is continuous at $x=a$.
+
+\subsection{Intermediate Value Theorem (L16)}
+
+Let $\alpha\in\mathbb{R}$. If $f$ is continuous on $[a, b]$ such that either $f(a)<\alpha<f(b)$ or $f(a)>\alpha>f(b)$, then $\exists c\in (a, b)$ such that $f(c)=\alpha$.
+
+Remark: Very important theorem.
+
+\subsection{Differentiability Implies Continuity (L18)}
+
+If a function $f$ is differentiable at $x=a$, then $f$ is continuous at $x=a$.
+
+Remark: However, continuity does NOT imply differentiability.
+
+\subsection{Derivative Rules (L19)}
+
+Let $f(x)$ and $g(x)$ be differentiable at $a$. Then
+
+(1) $h(x)=cf(x)$ differentiable at $x=a$ and $h'(a)=cf'(a)$
+
+(2) $h(x)=f(x)+g(x)$ differentiable at $x=a$ and $h'(a)=f'(a)+g'(a)$
+
+(3) $h(x)=f(x)g(x)$ differentiable at $x=a$ and $h'(a)=f'(a)g(a)+f(a)g'(a)$
+
+(4) If $g(a)\neq 0$, then $h(x)=\frac{f(x)}{g(x)}$ differentiable at $x=a$ and $h'(a)=\frac{f'(a)g(a)-f(a)g'(a)}{(g(a))^2}$
+
+\subsection{Power Rule (L19)}
+
+If $f(x)=x^\alpha$ for some $\alpha\in \mathbb{R}\setminus\{0\}$, then $f(x)$ is differentiable and $f'(x)=\alpha x^{\alpha-1}$.
+
+\subsection{Chain Rule (L19)}
+
+If $f(x)$ is differentiable at $x=a$ and $g(y)$ is differentiable at $y=f(a)$, then $h(x)=g(f(x))$ is differentiable at $x=a$ and $h'(a)=[g'(f(a))][f'(a)]$.
+
+In Leibniz notation, if $z$ is a function of $y$ and $y$ is a function of $x$, then $\frac{dz}{dx}=\frac{dz}{dy}\cdot \frac{dy}{dx}$.
+
+\subsection{Upper Bound in Linear Approximation Error (L21)}
+
+Let $f(x)$ be a function and let $a, M\in\mathbb{R}$ with $a$ in the domain of $f(x)$.
+
+$\forall x\in I$ for some interval $I$ containing $a$,
+
+$$|f''(x)|\le M\Rightarrow \text{error}\le \frac{M}{2}(x-a)^2$$.
+
+Remark: Very important theorem
+
+\subsection{Inverse Function Theorem (L23)}
+
+If $f(x)$ is invertible on $[c, d]$ and differentiable at $a\in (c, d)$, and $f'(a)\neq 0$, then $f^{-1}(x)$ is differentiable at $b=f(a)$ and
+$$(f^{-1})'(b)=\frac{1}{f'(a)}=\frac{1}{f'(f^{-1}(b))}.$$
+Also, $L_a^f(x)$ is invertible with $[L_a^f(x)]^{-1}=L_b^{f^{-1}}(x)=L_{f(a)}^{f^{-1}}(x)$.
+
+\subsection{Extreme Value Theorem (L26)}
+
+If $f(x)$ is continuous on the closed interval $[a, b]$, then $\exists c_1, c_2\in [a, b]$ such that $f(c_1)\le f(x)\le f(c_2)$ for all $x\in [a, b]$.
+
+In other words, a continuous function on a closed interval attains both a max and min value.
+
+\subsection{Fermat's Theorem (L26)}
+
+If there is a local extremum for $f(x)$ at $x=c$ and $f'(c)$ exists, then $f'(c)=0$.
+
+\subsection{Rolle's Theorem (L27)}
+
+Let $f(x)$ be continuous on $[a, b]$ and differentiable on $(a, b)$. If $f(a)=f(b)=k\in\mathbb{R}$, then $\exists c\in (a, b)$ such that $f'(c)=0$.
+
+\vspace{1em}
+
+Proof: If $\forall x_0\in [a, b], x_0=k$, then $f'(x)=0$. 
+
+\subsection{Mean Value Theorem (L27)}
+
+Let $f(x)$ be continuous on $[a, b]$ and differentiable on $(a, b)$. Then, $\exists c\in (a, b)$ such that
+$$f'(c)=\frac{f(b)-f(a)}{b-a}.$$
+
+\vspace{1em}
+
+Proof: Let $$h(x)=f(x)-[f(a)+\frac{f(b)-f(a)}{b-a}(x-a)].$$
+Then, $h(a)=h(b)=0$. By Rolle's Theorem, $\exists c\in(a, b)$ such that $h'(c)=f'(c)-\frac{f(b)-f(a)}{b-a}=0$, so $f'(c)=\frac{f(b)-f(a)}{b-a}$.
+
+\subsection{Constant Function Theorem (L28)}
+
+For some interval $I$ and $\forall x\in I$, if $f'(x)=0$, then $\exists a\in \mathbb{R}$, $f(x)=a$.
+
+\vspace{1em}
+
+Proof: Let $x_1 < x_2\in I$ be arbitrary. Since $f'(x)=0$ on $I$, $f(x)$ is continuous on $[x_1, x_2]$ and differentiable on $(x_1, x_2)$. By MVT, $\exists c\in (x_1, x_2)$, $f'(c)=\frac{f(x_2)-f(x_1)}{x_2-x_1}$. Since $c\in I$, $f'(c)=0$ and so $f(x_1)=f(x_2)$ since $x_1\neq x_2$.
+
+\subsection{Antiderivative Theorem (L28)}
+
+For some interval $I$ and $\forall x\in I$, if $F'(x)-G'(x)=0$, then $\exists a\in \mathbb{R}$, $F(x)=G(x)+a$.
+
+\vspace{1em}
+
+Proof: Let $h(x)=F(x)-G(x)$. Then, $h'(x)=0$. By the Constant Function Theorem, $\exists a\in \mathbb{R}$, $h(x)=a=F(x)-G(x)$, so $F(x)=G(x)+a$.
+
+\subsection{Increasing/Decreasing Function Theorem (L28)}
+
+For some interval $I$ and $\forall x\in I$, if $f'(x)\ge 0$, then $f(x)$ is increasing on $I$, and if $f'(x)\le 0$, then $f(x)$ is decreasing on $I$.
+
+Remark: Again, "strictly" increasing and decreasing are defined on strictly inequalities.
+
+\vspace{1em}
+
+Proof: We prove the version for strictly increasing.
+
+Let $x_1<x_2\in I$ be arbitrary. Since $f'(x)>0$ on $I$, $f$ is differentiable on $(x_1, x_2)$ and continuous $[x_1, x_2]$. By MVT, $\exists c\in (a, b)$, $f'(c)=\frac{f(x_2)-f(x_1)}{x_2-x_1}>0$. Since $x_2-x_1>0$, we have that $f(x_2)>f(x_1)$.
+
+\subsection{Bounded Derivative Theorem (L28)}
+
+Let $f(x)$ be continuous on $[a, b]$ and differentiable on $(a, b)$. Then, $\forall x\in [a, b]$, if $m\le f'(x)\le M$, then
+$$f(a)+m(x-a)\le f(x)\le f(a)+M(x-a).$$
+
+\vspace{1em}
+
+Proof: If $x=a$, then $f(a)+m(x-a)=f(x)=f(a)+M(x-a)$. Otherwise, by MVT, $\exists x_1\in (a, b]$, $m\le f'(x_1)=\frac{f(x_1)-f(a)}{x_1-a}\le M$, which implies $f(a)+m(x_1-a)\le f(x)\le f(a)+M(x_1-a)$. Therefore, the Bounded Derivative Theorem 
+
+\subsection{Comparison Via First Derivatives Theorem (L29)}
+
+Let $f(x)$ and $g(x)$ be continuous at $x=a$ with $f(a)=g(a)$. Then
+
+(1) if both $f$ and $g$ are differentiable for $x>a$ and $f'(x)\le g'(x)$ for all $x>a$, then $f(x)\le g(x)$ for all $x>a$.
+
+(2) if both $f$ and $g$ are differentiable for $x<a$ and $f'(x)\le g'(x)$ for all $x<a$, then $f(x)\ge g(x)$ for all $x<a$.
+
+Remark: The theorem holds for strict inequalities.
+
+\subsection{Second Derivative Concavity Theorem (L29)}
+
+$\forall x\in I$, if $f''(x)>0$, then $f(x)$ is concave up on $I$; if $f''(x)<0$, then $f(x)$ is concave down on $I$.
+
+\subsection{Test for Points of Inflection (L29)}
+
+If $f''(x)$ is continuous at $c$ and $(c, f(c))$ is a point of inflection, then $f''(c)=0$.
+
+Remark: We check for $f''(c)=0$ or $f''(c)$ does not exist to find points of inflection.
+
+\subsection{The First Derivative Test (L30)}
+
+Let $f(x)$ be continuous at $c$ and have a critical point at $c$. Let interval $(a, b)$ contain $c$. Then,
+
+(1) $[f'(x)\ge 0$ on $(a, c)\land f'(x)\le 0$ on $(c, b)]\Rightarrow$ local max at $c$.
+
+(2) $[f'(x)\le 0$ on $(a, c)\land f'(x)\ge 0$ on $c, b]\Rightarrow$ local min at $c$.
+
+(3) Otherwise, there is neither a local max nor local min at $c$.
+
+Remark: The FDT is conclusive.
+
+\subsection{The Second Derivative Test (L30)}
+
+Let $f''(x)$ be continuous at $c$ and $f'(c)=0$. Then,
+
+(1) $f''(c)< 0\Rightarrow$ local max at $c$.
+
+(2) $f''(c)> 0\Rightarrow$ local min at $c$.
+
+(3) Otherwise, the test is inconclusive.
+
+\subsection{L'Hôpital's Rule}
+
+If
+
+(1) $f'(x), g'(x)$ exist near $x=a$
+
+(2) $g'(x)\neq0$ near $x=a$
+
+(3) $\displaystyle\lim_{x\to a}\frac{f(x)}{g(x)}$ is of indeterminate form $\frac{0}{0}$ or $\pm \frac{\infty}{\infty}$
+
+(4) $\displaystyle\lim_{x\to a}\frac{f'(x)}{g'(x)}$ exists or is $\pm\infty$
+
+Then
+
+$$\displaystyle\lim_{x\to a}\frac{f(x)}{g(x)}=\displaystyle\lim_{x\to a}\frac{f'(x)}{g'(x)}.$$
+
+Remark: L'Hôpital applies to where $a\in \mathbb{R}$, $a$ is $\pm\infty$, and for one-sided limits.
+
+\newpage
+\section{Observations}
+
+\subsection{Convergence Patterns (L6)}
+
+Non-negative sequences converge to non-negative limits.
+
+Positive sequences converge to non-negative limits.
+
+\subsection{Sequence Powers (L6)}
+
+$\{n^\alpha\}$ diverges to $\infty$ for all $\alpha>0$, and converges to 0 for all $\alpha<0$.
+
+\subsection{Polynomial Continuity (L14)}
+
+Polynomials $p(x)$ are continuous at all $x\in \mathbb{R}$. This is because by the limits of polynomials, $\displaystyle\lim_{x\to a}p(x)=p(a)$.
+
+\subsection{Tangent Line (L17)}
+
+The tangent line to $f(x)$ at $x=a$ has equation $y=f'(a)(x-a)+f(a)$
 
 \end{document}

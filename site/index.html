@@ -5,6 +5,13 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>UW References</title>
     <link rel="stylesheet" href="assets/styles.css" />
+    <script>
+      window.MathJax = {
+        tex: { inlineMath: [["\\(", "\\)"], ["$", "$"]], displayMath: [["\\[", "\\]"]] },
+        svg: { fontCache: "global" }
+      };
+    </script>
+    <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
   </head>
   <body>
     <header class="topbar">
@@ -18,20 +25,22 @@
         <nav id="course-list" class="course-list"></nav>
       </aside>
 
-      <section class="viewer" aria-label="PDF viewer">
+      <section class="viewer" aria-label="Note viewer">
         <div class="viewer-header">
           <div>
             <h2 id="selected-code">Loading...</h2>
             <p id="selected-title" class="selected-title"></p>
           </div>
           <div class="actions">
-            <button id="view-btn" class="btn primary" type="button">View</button>
+            <button id="web-btn" class="btn primary" type="button">Web View</button>
+            <button id="pdf-btn" class="btn" type="button">PDF View</button>
             <a id="download-link" class="btn" href="#" download>Download</a>
             <a id="source-link" class="btn" href="#" target="_blank" rel="noreferrer">Source</a>
           </div>
         </div>
 
-        <div class="pdf-wrap">
+        <div id="note-html" class="note-html"></div>
+        <div id="pdf-wrap" class="pdf-wrap hidden">
           <iframe id="pdf-frame" title="Course notes PDF"></iframe>
         </div>
       </section>

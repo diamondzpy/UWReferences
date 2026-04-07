@@ -151,12 +151,16 @@ def build_notes(notes_root: Path, public_root: Path, repo: str) -> None:
     for note in notes:
         pdf_rel = Path(note.slug) / f"{note.slug}.pdf"
         out_pdf = public_root / pdf_rel
+        source_rel = Path("source") / note.slug / note.entry.name
+        out_source = public_root / source_rel
 
         print(f"\nBuilding {note.slug} ({note.engine})")
         if note.engine == "latex":
             compile_latex(note.entry, out_pdf, build_tmp)
         else:
             compile_typst(note.entry, out_pdf)
+        out_source.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(note.entry, out_source)
 
         entries.append(
             {
@@ -165,6 +169,7 @@ def build_notes(notes_root: Path, public_root: Path, repo: str) -> None:
                 "course_title": note.course_title,
                 "engine": note.engine,
                 "pdf_path": str(pdf_rel).replace("\\", "/"),
+                "source_file_path": str(source_rel).replace("\\", "/"),
                 "source_path": f"notes/{note.slug}",
                 "source_url": f"https://github.com/{repo}/tree/main/notes/{note.slug}" if repo else "",
                 "last_updated": git_last_updated(note.course_dir),

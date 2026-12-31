@@ -1,296 +1,140 @@
-function setText(id, value) {
-  const el = document.getElementById(id);
-  if (el) {
-    el.textContent = value;
+const tabs = [...document.querySelectorAll(".tabs a")];
+const contents = document.querySelector("#contents");
+const search = document.querySelector("input[type=search]");
+const menu = document.querySelector("#menu");
+const theme = document.querySelector("#theme");
+const root = document.documentElement;
+const courses = new Map();
+let current;
+let active;
+
+function setMenu(open) {
+  menu.setAttribute("aria-expanded", open);
+  document.querySelector("#sidebar").classList.toggle("open", open);
+}
+
+theme.setAttribute("aria-pressed", root.dataset.theme === "dark");
+theme.onclick = () => {
+  root.dataset.theme = root.dataset.theme === "dark" ? "light" : "dark";
+  theme.setAttribute("aria-pressed", root.dataset.theme === "dark");
+  localStorage.setItem("theme", root.dataset.theme);
+};
+menu.onclick = () => setMenu(menu.getAttribute("aria-expanded") !== "true");
+document.querySelector("main").onclick = () => setMenu(false);
+contents.onclick = event => {
+  if (event.target.closest("a")) setMenu(false);
+};
+
+function outline(article) {
+  const nav = document.createElement("div");
+  const topics = [];
+  let group;
+  for (const heading of article.querySelectorAll("h2, h3, h4")) {
+    const name = heading.textContent.trim();
+    const key = name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+    const id = article.id + "/" + key;
+    heading.id = document.getElementById(id) ? id + "-" + topics.length : id;
+
+    if (heading.tagName === "H2") {
+      group = document.createElement("details");
+      const summary = document.createElement("summary");
+      summary.textContent = name;
+      group.append(summary);
+      nav.append(group);
+      continue;
+    }
+
+    const link = document.createElement("a");
+    link.href = "#" + heading.id;
+    link.innerHTML = heading.innerHTML;
+    link.querySelector(".tag")?.remove();
+    link.classList.toggle("nested", heading.tagName === "H4");
+    group.append(link);
+    const label = [group.firstChild.textContent, heading.dataset.reference, name].join(" ");
+    topics.push({ heading, link, group, name: label.toLowerCase() });
+  }
+  return { article, nav, topics };
+}
+
+function filterTopics() {
+  const term = search.value.trim().toLowerCase().replaceAll("'", '’');
+  for (const topic of current.topics) {
+    topic.link.hidden = !topic.name.includes(term);
+  }
+  for (const group of current.nav.children) {
+    group.hidden = !group.querySelector("a:not([hidden])");
+    group.open = term ? !group.hidden : group === active?.group;
+  }
+  document.querySelector("#empty").hidden = !!contents.querySelector("a:not([hidden])");
+}
+
+search.oninput = filterTopics;
+search.onkeydown = event => {
+  if (event.key === "Enter") contents.querySelector("a:not([hidden])")?.click();
+};
+document.addEventListener("keydown", event => {
+  if (event.key === "/" && !event.metaKey && !event.ctrlKey && event.target !== search) {
+    event.preventDefault();
+    if (menu.offsetWidth) setMenu(true);
+    search.focus();
+  }
+  if (event.key === "Escape") {
+    search.value = "";
+    search.blur();
+    filterTopics();
+    setMenu(false);
+  }
+});
+
+function trackTopic() {
+  if (!current) return;
+  const { topics } = current;
+  const line = document.querySelector("header").offsetHeight + 48;
+  const next = topics.findLast(item => item.heading.getBoundingClientRect().top <= line) || topics[0];
+  if (!next || next === active) return;
+  active?.link.removeAttribute("aria-current");
+  active = next;
+  active.link.setAttribute("aria-current", "location");
+  if (search.value) return;
+  active.group.open = true;
+  const box = active.link.getBoundingClientRect();
+  if (box.top < contents.getBoundingClientRect().top || box.bottom > innerHeight) {
+    contents.scrollTop += box.top - innerHeight / 2;
   }
 }
 
-function escapeHtml(text) {
-  return text
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;");
-}
-
-function normalizeMath(line) {
-  return line.replace(/\$(.+?)\$/g, "\\($1\\)");
-}
-
-function latexToHtml(src) {
-  const bodyMatch = src.match(/\\begin\{document\}([\s\S]*?)\\end\{document\}/m);
-  let body = bodyMatch ? bodyMatch[1] : src;
-
-  body = body
-    .replace(/^\s*%.*$/gm, "")
-    .replace(/\\maketitle/g, "")
-    .replace(/\\title\{[^}]*\}/g, "")
-    .replace(/\\author\{[^}]*\}/g, "")
-    .replace(/\\date\{[^}]*\}/g, "")
-    .trim();
-
-  const lines = body.split(/\r?\n/);
-  const out = [];
-  let inList = false;
-
-  for (const raw of lines) {
-    const line = raw.trim();
-    if (!line) {
-      if (inList) {
-        out.push("</ul>");
-        inList = false;
-      }
-      continue;
-    }
-
-    if (line.startsWith("\\begin{itemize}")) {
-      if (!inList) {
-        out.push("<ul>");
-        inList = true;
-      }
-      continue;
-    }
-
-    if (line.startsWith("\\end{itemize}")) {
-      if (inList) {
-        out.push("</ul>");
-        inList = false;
-      }
-      continue;
-    }
-
-    const section = line.match(/^\\section\*?\{(.+)\}$/);
-    if (section) {
-      if (inList) {
-        out.push("</ul>");
-        inList = false;
-      }
-      out.push(`<h3>${escapeHtml(section[1])}</h3>`);
-      continue;
-    }
-
-    const subsection = line.match(/^\\subsection\*?\{(.+)\}$/);
-    if (subsection) {
-      if (inList) {
-        out.push("</ul>");
-        inList = false;
-      }
-      out.push(`<h4>${escapeHtml(subsection[1])}</h4>`);
-      continue;
-    }
-
-    const item = line.match(/^\\item\s*(.*)$/);
-    if (item) {
-      if (!inList) {
-        out.push("<ul>");
-        inList = true;
-      }
-      out.push(`<li>${normalizeMath(escapeHtml(item[1]))}</li>`);
-      continue;
-    }
-
-    let converted = line
-      .replace(/\\textbf\{([^}]+)\}/g, "<strong>$1</strong>")
-      .replace(/\\textit\{([^}]+)\}/g, "<em>$1</em>")
-      .replace(/\\\\/g, "<br>")
-      .replace(/\\\[/g, "\\[")
-      .replace(/\\\]/g, "\\]");
-
-    out.push(`<p>${normalizeMath(escapeHtml(converted)).replace(/&lt;(\/?.+?)&gt;/g, "<$1>")}</p>`);
+async function showCourse() {
+  const id = location.hash.slice(1).split("/")[0];
+  const tab = tabs.find(item => item.hash === "#" + id) || tabs[0];
+  const article = document.getElementById(tab.hash.slice(1));
+  setMenu(false);
+  if (article !== current?.article) {
+    active?.link.removeAttribute("aria-current");
+    if (current) current.article.hidden = true;
+    for (const item of tabs) item.removeAttribute("aria-current");
+    tab.setAttribute("aria-current", "page");
+    article.hidden = false;
+    document.title = tab.textContent + " · " + article.querySelector("h1").textContent + " | UW References";
+    if (!courses.has(article)) courses.set(article, outline(article));
+    current = courses.get(article);
+    search.value = "";
+    contents.replaceChildren(current.nav);
+    contents.scrollTop = 0;
+    active = null;
+    filterTopics();
+    window.scrollTo(0, 0);
+    current.ready ??= MathJax.startup.promise.then(() => MathJax.typesetPromise([article, current.nav]));
   }
-
-  if (inList) {
-    out.push("</ul>");
-  }
-
-  return out.join("\n");
+  const hash = location.hash;
+  await current.ready;
+  await document.fonts.ready;
+  if (hash !== location.hash) return;
+  const target = document.getElementById(hash.slice(1));
+  if (target && article.contains(target) && target !== article) target.scrollIntoView();
+  else window.scrollTo(0, 0);
+  trackTopic();
 }
 
-function typstToHtml(src) {
-  const lines = src.split(/\r?\n/);
-  const out = [];
-  let inList = false;
-
-  for (const raw of lines) {
-    const line = raw.trim();
-    if (!line) {
-      if (inList) {
-        out.push("</ul>");
-        inList = false;
-      }
-      continue;
-    }
-
-    if (line.startsWith("#")) {
-      continue;
-    }
-
-    if (/^===\s+/.test(line)) {
-      if (inList) {
-        out.push("</ul>");
-        inList = false;
-      }
-      out.push(`<h4>${escapeHtml(line.replace(/^===\s+/, ""))}</h4>`);
-      continue;
-    }
-
-    if (/^==\s+/.test(line)) {
-      if (inList) {
-        out.push("</ul>");
-        inList = false;
-      }
-      out.push(`<h3>${escapeHtml(line.replace(/^==\s+/, ""))}</h3>`);
-      continue;
-    }
-
-    if (/^=\s+/.test(line)) {
-      if (inList) {
-        out.push("</ul>");
-        inList = false;
-      }
-      out.push(`<h2>${escapeHtml(line.replace(/^=\s+/, ""))}</h2>`);
-      continue;
-    }
-
-    if (/^-\s+/.test(line)) {
-      if (!inList) {
-        out.push("<ul>");
-        inList = true;
-      }
-      out.push(`<li>${normalizeMath(escapeHtml(line.replace(/^-\s+/, "")))}</li>`);
-      continue;
-    }
-
-    out.push(`<p>${normalizeMath(escapeHtml(line))}</p>`);
-  }
-
-  if (inList) {
-    out.push("</ul>");
-  }
-
-  return out.join("\n");
-}
-
-async function renderWebView(note) {
-  const noteHtml = document.getElementById("note-html");
-
-  try {
-    const response = await fetch(note.source_file_path, { cache: "no-store" });
-    if (!response.ok) {
-      throw new Error(`Failed to fetch ${note.source_file_path}`);
-    }
-
-    const source = await response.text();
-    noteHtml.innerHTML = note.engine === "latex" ? latexToHtml(source) : typstToHtml(source);
-
-    if (window.MathJax && window.MathJax.typesetPromise) {
-      window.MathJax.typesetPromise([noteHtml]).catch((err) => console.error(err));
-    }
-  } catch (error) {
-    noteHtml.innerHTML = "<p>Unable to render note source in web view. Use PDF View instead.</p>";
-    console.error(error);
-  }
-}
-
-function showMode(mode, note) {
-  const webBtn = document.getElementById("web-btn");
-  const pdfBtn = document.getElementById("pdf-btn");
-  const noteHtml = document.getElementById("note-html");
-  const pdfWrap = document.getElementById("pdf-wrap");
-  const pdfFrame = document.getElementById("pdf-frame");
-
-  if (mode === "pdf") {
-    pdfFrame.src = `${note.pdf_path}#view=FitH`;
-    noteHtml.classList.add("hidden");
-    pdfWrap.classList.remove("hidden");
-    webBtn.classList.remove("primary");
-    pdfBtn.classList.add("primary");
-    return;
-  }
-
-  pdfFrame.src = "";
-  pdfWrap.classList.add("hidden");
-  noteHtml.classList.remove("hidden");
-  webBtn.classList.add("primary");
-  pdfBtn.classList.remove("primary");
-  renderWebView(note);
-}
-
-function setSelection(note) {
-  const downloadLink = document.getElementById("download-link");
-  const sourceLink = document.getElementById("source-link");
-  const webBtn = document.getElementById("web-btn");
-  const pdfBtn = document.getElementById("pdf-btn");
-
-  setText("selected-code", note.course_code || note.slug);
-  setText("selected-title", note.course_title || "");
-
-  downloadLink.href = note.pdf_path;
-  sourceLink.href = note.source_url || "#";
-  sourceLink.style.visibility = note.source_url ? "visible" : "hidden";
-
-  webBtn.onclick = () => showMode("web", note);
-  pdfBtn.onclick = () => showMode("pdf", note);
-
-  showMode("web", note);
-}
-
-function renderCourseTabs(notes) {
-  const courseList = document.getElementById("course-list");
-  courseList.innerHTML = "";
-
-  let activeButton = null;
-
-  const sortedNotes = [...notes].sort((a, b) => {
-    const aCode = a.course_code || a.slug || "";
-    const bCode = b.course_code || b.slug || "";
-    return aCode.localeCompare(bCode, undefined, { numeric: true, sensitivity: "base" });
-  });
-
-  sortedNotes.forEach((note, index) => {
-    const button = document.createElement("button");
-    button.type = "button";
-    button.className = "course-tab";
-    button.innerHTML = `<span class="code">${note.course_code || note.slug}</span><span class="title">${note.course_title || ""}</span>`;
-
-    button.addEventListener("click", () => {
-      if (activeButton) {
-        activeButton.classList.remove("active");
-      }
-      button.classList.add("active");
-      activeButton = button;
-      setSelection(note);
-    });
-
-    courseList.appendChild(button);
-
-    if (index === 0) {
-      button.click();
-    }
-  });
-}
-
-async function loadNotes() {
-  try {
-    const response = await fetch("index.json", { cache: "no-store" });
-    if (!response.ok) {
-      throw new Error("Failed to fetch index.json");
-    }
-
-    const data = await response.json();
-    const notes = data.notes || [];
-
-    if (notes.length === 0) {
-      setText("selected-code", "No notes found");
-      setText("selected-title", "Add note folders under notes/ and push again.");
-      return;
-    }
-
-    renderCourseTabs(notes);
-  } catch (error) {
-    setText("selected-code", "Unable to load notes index");
-    setText("selected-title", "Please try again after the next successful build.");
-    console.error(error);
-  }
-}
-
-loadNotes();
+window.addEventListener("scroll", trackTopic, { passive: true });
+window.addEventListener("hashchange", showCourse);
+showCourse();

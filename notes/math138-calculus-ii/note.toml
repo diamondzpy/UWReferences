@@ -1,2 +1,3 @@
 course_code = "MATH 138"
 course_title = "Calculus II"
+chapters = ["Integration", "Differential Equations", "Infinite Series", "Power Series"]

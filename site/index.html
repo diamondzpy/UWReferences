@@ -1,51 +1,52 @@
 <!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>UW References</title>
-    <link rel="stylesheet" href="assets/styles.css" />
-    <script>
-      window.MathJax = {
-        tex: { inlineMath: [["\\(", "\\)"], ["$", "$"]], displayMath: [["\\[", "\\]"]] },
-        svg: { fontCache: "global" }
-      };
-    </script>
-    <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
-  </head>
-  <body>
-    <header class="topbar">
-      <h1>UW References</h1>
-      <p>These notes are unofficial and may contain mistakes.</p>
-    </header>
-
-    <main class="layout">
-      <aside class="sidebar" aria-label="Courses">
-        <h2>Courses</h2>
-        <nav id="course-list" class="course-list"></nav>
-      </aside>
-
-      <section class="viewer" aria-label="Note viewer">
-        <div class="viewer-header">
-          <div>
-            <h2 id="selected-code">Loading...</h2>
-            <p id="selected-title" class="selected-title"></p>
-          </div>
-          <div class="actions">
-            <button id="web-btn" class="btn primary" type="button">Web View</button>
-            <button id="pdf-btn" class="btn" type="button">PDF View</button>
-            <a id="download-link" class="btn" href="#" download>Download</a>
-            <a id="source-link" class="btn" href="#" target="_blank" rel="noreferrer">Source</a>
-          </div>
-        </div>
-
-        <div id="note-html" class="note-html"></div>
-        <div id="pdf-wrap" class="pdf-wrap hidden">
-          <iframe id="pdf-frame" title="Course notes PDF"></iframe>
-        </div>
-      </section>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>UW References</title>
+  <link rel="icon" href="assets/book.svg">
+  <link rel="stylesheet" href="assets/styles.css">
+  <script>
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "light";
+    window.MathJax = { startup: { typeset: false }, options: { enableMenu: false } };
+  </script>
+  <script defer src="assets/mathjax/tex-chtml.js"></script>
+  <script defer src="assets/app.js"></script>
+</head>
+<body>
+  <header>
+    <div class="bar">
+      <a class="brand" href="./"><img src="assets/book.svg" alt="" width="34" height="34">UW References</a>
+      <nav class="tabs" aria-label="Courses"><!-- tabs --></nav>
+      <div class="tools">
+        <button id="menu" aria-label="Contents" aria-controls="sidebar" aria-expanded="false">
+          <svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+        </button>
+        <button id="theme" aria-label="Dark mode" aria-pressed="false">
+          <svg viewBox="0 0 24 24"><path d="M20.8 14A9 9 0 0 1 10 3.2 9 9 0 1 0 20.8 14Z"/></svg>
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>
+        </button>
+        <a href="https://github.com/diamondzpy/UWReferences" aria-label="GitHub repository" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M12 .7a11.6 11.6 0 0 0-3.66 22.6c.58.1.79-.25.79-.56v-2.15c-3.23.7-3.91-1.37-3.91-1.37-.53-1.34-1.29-1.7-1.29-1.7-1.05-.72.08-.71.08-.71 1.16.08 1.78 1.2 1.78 1.2 1.04 1.78 2.72 1.27 3.38.97.1-.75.41-1.26.74-1.55-2.58-.29-5.29-1.29-5.29-5.74 0-1.27.45-2.31 1.2-3.13-.12-.29-.52-1.48.11-3.09 0 0 .98-.31 3.2 1.2a11 11 0 0 1 5.82 0c2.22-1.51 3.19-1.2 3.19-1.2.64 1.61.24 2.8.12 3.09.75.82 1.2 1.86 1.2 3.13 0 4.46-2.72 5.45-5.31 5.74.42.36.79 1.07.79 2.15v3.16c0 .31.21.67.8.56A11.6 11.6 0 0 0 12 .7Z"/></svg>
+        </a>
+      </div>
+    </div>
+  </header>
+  <div class="layout">
+    <aside id="sidebar">
+      <label class="search">
+        <svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg>
+        <input type="search" placeholder="Search topics" aria-label="Search topics" aria-keyshortcuts="/">
+        <kbd>/</kbd>
+      </label>
+      <h2>Contents</h2>
+      <nav id="contents" aria-label="Contents"></nav>
+      <p id="empty" hidden>No matching topics</p>
+    </aside>
+    <main>
+      <noscript>Enable JavaScript to read the course notes.</noscript>
+      <!-- courses -->
     </main>
-
-    <script src="assets/app.js"></script>
-  </body>
+  </div>
+</body>
 </html>

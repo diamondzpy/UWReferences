@@ -1,205 +1,108 @@
 #!/usr/bin/env python3
-"""Build LaTeX and Typst notes into PDFs and generate site index metadata."""
+"""Build the course reader from LaTeX and Typst sources."""
 
-from __future__ import annotations
-
-import argparse
-import json
+import re
 import shutil
-import subprocess
-from dataclasses import dataclass
-from datetime import date
-from pathlib import Path
 import tomllib
+from html import escape
+from pathlib import Path
+
+import pypandoc
+from bs4 import BeautifulSoup
+
+ROOT = Path(__file__).resolve().parents[1]
+SITE = ROOT / "site"
+PUBLIC = ROOT / "public"
+MODULES = ROOT / "node_modules"
 
 
-@dataclass
-class NoteSpec:
-    slug: str
-    course_dir: Path
-    entry: Path
-    engine: str
-    course_code: str
-    course_title: str
+def group_references(doc, chapters):
+    """Group the flat, numbered headings produced by MATH 138's refsection macro."""
+    current = None
+    for heading in doc.find_all("h1"):
+        number, title = re.fullmatch(r"(\d+\.\d+)(.*)", heading.contents[0]).groups()
+        chapter = int(number.split(".")[0])
+        if chapter != current:
+            current = chapter
+            group = doc.new_tag("h1")
+            group.string = chapters[chapter - 1]
+            heading.insert_before(group)
+        heading.name = "h2"
+        heading["data-reference"] = number
+        heading.contents[0].replace_with(title)
+        heading.select_one(".nodecor")["class"] = "tag"
 
 
-def run(cmd: list[str], cwd: Path | None = None) -> None:
-    printable = " ".join(cmd)
-    print(f"\n$ {printable}")
-    subprocess.run(cmd, cwd=cwd, check=True)
-
-
-def load_metadata(course_dir: Path, slug: str) -> dict:
-    meta_file = course_dir / "note.toml"
-    if not meta_file.exists():
-        fallback_title = slug.replace("-", " ").title()
-        return {
-            "course_code": fallback_title,
-            "course_title": "",
-        }
-
-    with meta_file.open("rb") as f:
-        raw = tomllib.load(f)
-
-    title = str(raw.get("title", "")).strip()
-    default_code = slug.replace("-", " ").title()
-    if title and " - " in title:
-        left, right = title.split(" - ", 1)
-        default_code = left.strip() or default_code
-        default_title = right.strip()
-    else:
-        default_title = title
-
-    return {
-        "course_code": str(raw.get("course_code", default_code)).strip(),
-        "course_title": str(raw.get("course_title", default_title)).strip(),
-    }
-
-
-def discover_notes(notes_root: Path) -> list[NoteSpec]:
-    notes: list[NoteSpec] = []
-    if not notes_root.exists():
-        return notes
-
-    for course_dir in sorted(p for p in notes_root.iterdir() if p.is_dir()):
-        slug = course_dir.name
-        tex_entry = course_dir / "main.tex"
-        typ_entry = course_dir / "main.typ"
-
-        if tex_entry.exists() and typ_entry.exists():
-            raise RuntimeError(
-                f"Course '{slug}' has both main.tex and main.typ. Keep one entry file per course."
-            )
-        if not tex_entry.exists() and not typ_entry.exists():
-            raise RuntimeError(
-                f"Course '{slug}' is missing main.tex or main.typ."
-            )
-
-        engine = "latex" if tex_entry.exists() else "typst"
-        entry = tex_entry if tex_entry.exists() else typ_entry
-
-        meta = load_metadata(course_dir, slug)
-        notes.append(
-            NoteSpec(
-                slug=slug,
-                course_dir=course_dir,
-                entry=entry,
-                engine=engine,
-                course_code=meta["course_code"],
-                course_title=meta["course_title"],
-            )
-        )
-
-    return notes
-
-
-def git_last_updated(path: Path) -> str:
-    cmd = ["git", "log", "-1", "--format=%cs", "--", str(path)]
-    result = subprocess.run(cmd, capture_output=True, text=True)
-    if result.returncode == 0:
-        value = result.stdout.strip()
-        if value:
-            return value
-    return date.today().isoformat()
-
-
-def ensure_clean_dir(path: Path) -> None:
-    if path.exists():
-        shutil.rmtree(path)
-    path.mkdir(parents=True, exist_ok=True)
-
-
-def compile_latex(entry: Path, out_pdf: Path, work_root: Path) -> None:
-    work_dir = work_root / entry.parent.name
-    ensure_clean_dir(work_dir)
-
-    run(
-        [
-            "latexmk",
-            "-pdf",
-            "-interaction=nonstopmode",
-            "-halt-on-error",
-            "-file-line-error",
-            f"-outdir={work_dir}",
-            str(entry),
-        ]
+def convert(entry, meta):
+    source = entry.read_text(encoding="utf-8")
+    if entry.suffix == ".tex":
+        # These print-only spacing instructions are unsupported inside MathJax arrays.
+        source = re.sub(r"\\(?:setlength\{\\arraycolsep\}|renewcommand\{\\arraystretch\})\{[^}]*\}", "", source)
+    markup = pypandoc.convert_text(
+        source, "html5", format="latex" if entry.suffix == ".tex" else "typst",
+        extra_args=["--mathjax", "--wrap=none", "--fail-if-warnings"],
     )
-
-    generated = work_dir / f"{entry.stem}.pdf"
-    if not generated.exists():
-        raise RuntimeError(f"Expected LaTeX output not found: {generated}")
-
-    out_pdf.parent.mkdir(parents=True, exist_ok=True)
-    shutil.copy2(generated, out_pdf)
-
-
-def compile_typst(entry: Path, out_pdf: Path) -> None:
-    out_pdf.parent.mkdir(parents=True, exist_ok=True)
-    run(["typst", "compile", str(entry), str(out_pdf)])
-
-
-def build_notes(notes_root: Path, public_root: Path, repo: str) -> None:
-    notes = discover_notes(notes_root)
-    if not notes:
-        print("No notes found under notes/. Nothing to compile.")
-
-    build_tmp = Path(".build")
-    build_tmp.mkdir(exist_ok=True)
-
-    entries: list[dict] = []
-
-    for note in notes:
-        pdf_rel = Path(note.slug) / f"{note.slug}.pdf"
-        out_pdf = public_root / pdf_rel
-        source_rel = Path("source") / note.slug / note.entry.name
-        out_source = public_root / source_rel
-
-        print(f"\nBuilding {note.slug} ({note.engine})")
-        if note.engine == "latex":
-            compile_latex(note.entry, out_pdf, build_tmp)
-        else:
-            compile_typst(note.entry, out_pdf)
-        out_source.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copy2(note.entry, out_source)
-
-        entries.append(
-            {
-                "slug": note.slug,
-                "course_code": note.course_code,
-                "course_title": note.course_title,
-                "engine": note.engine,
-                "pdf_path": str(pdf_rel).replace("\\", "/"),
-                "source_file_path": str(source_rel).replace("\\", "/"),
-                "source_path": f"notes/{note.slug}",
-                "source_url": f"https://github.com/{repo}/tree/main/notes/{note.slug}" if repo else "",
-                "last_updated": git_last_updated(note.course_dir),
-            }
-        )
-
-    index = {
-        "generated_at": date.today().isoformat(),
-        "note_count": len(entries),
-        "notes": entries,
-    }
-
-    public_root.mkdir(parents=True, exist_ok=True)
-    with (public_root / "index.json").open("w", encoding="utf-8") as f:
-        json.dump(index, f, indent=2)
-        f.write("\n")
+    doc = BeautifulSoup(markup, "html.parser")
+    cover = doc.select_one("div.center:first-child")
+    if cover and meta["course_code"] in cover.get_text():
+        cover.decompose()
+    if "chapters" in meta:
+        group_references(doc, meta["chapters"])
+    for quote in doc.find_all("p", string=re.compile('^".*"$')):
+        quote.name = "blockquote"
+    for heading in doc.find_all(["h1", "h2", "h3"]):
+        heading.name = f"h{int(heading.name[1]) + 1}"
+        heading.attrs.pop("id", None)
+    if not doc.h2 or not doc.select_one(".math"):
+        raise ValueError(f"Expected sections and math in {entry}")
+    return doc
 
 
+def copy_assets():
+    assets = PUBLIC / "assets"
+    shutil.copytree(SITE / "assets", assets, dirs_exist_ok=True)
+    for font in ("inter", "source-serif-4"):
+        package = MODULES / "@fontsource-variable" / font
+        shutil.copy(package / "files" / f"{font}-latin-wght-normal.woff2", assets)
+        shutil.copy(package / "LICENSE", assets / f"{font}-LICENSE.txt")
 
-def parse_args() -> argparse.Namespace:
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--notes-dir", default="notes")
-    parser.add_argument("--public-dir", default="public")
-    parser.add_argument("--repo", default="")
-    return parser.parse_args()
+    mathjax = MODULES / "mathjax"
+    vendor = assets / "mathjax"
+    vendor.mkdir(exist_ok=True)
+    shutil.copy(mathjax / "LICENSE", vendor)
+    shutil.copy(mathjax / "es5/tex-chtml.js", vendor)
+    for folder in ("output/chtml", "input/tex", "ui", "a11y"):
+        shutil.copytree(mathjax / "es5" / folder, vendor / folder, dirs_exist_ok=True)
 
 
-def main() -> None:
-    args = parse_args()
-    build_notes(Path(args.notes_dir), Path(args.public_dir), args.repo)
+def main():
+    tabs, courses = [], []
+    for folder in sorted((ROOT / "notes").iterdir()):
+        if not folder.is_dir():
+            continue
+        entries = [p for p in folder.glob("main.*") if p.suffix in (".tex", ".typ")]
+        if len(entries) != 1:
+            raise ValueError(f"Expected one main.tex or main.typ in {folder}")
+        meta = tomllib.loads((folder / "note.toml").read_text(encoding="utf-8"))
+        code, title = escape(meta["course_code"]), escape(meta["course_title"])
+        slug = re.sub("[^a-z0-9]", "", code.lower())
+        doc = convert(entries[0], meta)
+        print(f"{code} · {len(doc.select('h2, h3, h4'))} headings · {len(doc.select('.math'))} formulas")
+        tabs.append(f'<a href="#{slug}">{code}</a>')
+        courses.append(f"""
+          <article id="{slug}" hidden>
+            <div class="masthead">
+              <div><span>{code}</span><h1>{title}</h1></div>
+              <div class="figure" aria-hidden="true"></div>
+            </div>
+            {doc}
+          </article>""")
+    if not courses:
+        raise ValueError("No courses found")
+    template = (SITE / "index.html").read_text(encoding="utf-8")
+    page = template.replace("<!-- tabs -->", "\n".join(tabs)).replace("<!-- courses -->", "\n".join(courses))
+    copy_assets()
+    (PUBLIC / "index.html").write_text(page, encoding="utf-8")
 
 
 if __name__ == "__main__":

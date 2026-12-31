@@ -1,0 +1,7 @@
+{
+  "dependencies": {
+    "@fontsource-variable/inter": "6.0.2",
+    "@fontsource-variable/source-serif-4": "6.0.3",
+    "mathjax": "3.2.2"
+  }
+}

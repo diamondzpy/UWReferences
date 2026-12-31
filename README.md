@@ -1,6 +1,6 @@
 # UW References
 
-A static, searchable reader for LaTeX and Typst course notes. Python uses Pandoc to produce HTML. MathJax typesets each course when its tab opens.
+Unofficial course notes/theorem references for MATH/STAT courses at the University of Waterloo. Rendered through original LaTeX/Typst documents using Pandoc and MathJax.
 
 ## Local preview
 
@@ -19,6 +19,6 @@ Open [the reader](http://127.0.0.1:8030/). Rebuild after editing the notes or vi
 
 ## Course sources
 
-Each folder in `notes/` contains one `main.tex` or `main.typ` and a `note.toml` with `course_code` and `course_title`. Use sections and subsections for the contents panel. MATH 138 also supplies chapter titles for its numbered `\refsection` entries.
+Each folder in `notes/` contains one `main.tex` or `main.typ` and a `note.toml` with `course_code` and `course_title`. Use sections and subsections for the contents panel.
 
 GitHub Actions builds and deploys `public/` to Pages on pushes to `main` or manual runs.

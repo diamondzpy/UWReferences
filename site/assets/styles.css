@@ -185,6 +185,7 @@ h1 { margin: 5px 0 0 -2px; font: 640 58px/1.12 'Source Serif', Georgia, serif; l
 #math135 { --art: url(algebra.svg); }
 #math137 { --art: url(calculus.svg); }
 #math138 { --art: url(integral.svg); }
+#stat230 { --art: url(probability.svg); }
 [data-theme=dark] .figure, [data-theme=dark] .brand img { filter: brightness(1.5); }
 article h2 {
   display: flex;
